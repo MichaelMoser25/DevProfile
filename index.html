@@ -3,31 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Michael Moser — Software Engineer</title>
+<title>Michael Moser — Software · ML &amp; AI · Quant · Hardware</title>
+<meta name="description" content="Michael Moser is a Computer &amp; Software Engineering student in Toronto working across software systems, machine learning &amp; AI, quantitative finance and hardware &amp; embedded. Graduating April 2027 and open to full-time roles.">
+<meta name="theme-color" content="#04080f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Michael Moser — Software · ML &amp; AI · Quant · Hardware">
+<meta property="og:description" content="Computer &amp; Software Engineering student building across software, machine learning, quant and hardware. Graduating April 2027 and open to full-time roles.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2304080f'/%3E%3Ctext x='29' y='44' text-anchor='middle' font-family='monospace' font-weight='700' font-size='36' fill='%2300d4ff'%3EM%3C/text%3E%3Ccircle cx='50' cy='42' r='4.5' fill='%2300ff88'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   TOKENS
+   Domain colours are keyed by the same names used in data-domains
+   (software / ml / quant / hardware), so adding a project only means
+   adding an attribute.
+   ═══════════════════════════════════════════════════════════════ */
 :root {
   --bg: #04080f;
   --bg2: #080e19;
-  --surface: rgba(255,255,255,0.03);
+  --surface: rgba(255,255,255,0.025);
   --border: rgba(0,212,255,0.12);
+  --border-soft: rgba(200,216,232,0.09);
   --cyan: #00d4ff;
   --green: #00ff88;
   --pink: #ff2d78;
+  --violet: #b18cff;
+  --amber: #ffb547;
   --text: #c8d8e8;
-  --muted: #4a6175;
+  --muted: #7d91a6;   /* secondary text, ≥4.5:1 on --bg */
+  --dim: #4a6175;     /* decorative lines only, not for text */
   --white: #eef4fa;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-head: 'Syne', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
+
+  --c-software: var(--cyan);
+  --c-ml: var(--violet);
+  --c-quant: var(--green);
+  --c-hardware: var(--amber);
+
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-head: 'Syne', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  --wrap: 1240px;
+  --pad-x: 4rem;
+  --ease-out: cubic-bezier(.25,.8,.25,1);
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -35,71 +62,68 @@ body {
   font-size: 16px;
   line-height: 1.7;
   overflow-x: hidden;
-  cursor: none;
 }
-
-/* ── CURSOR ── */
-#cursor, #cursor-dot {
-  position: fixed;
-  pointer-events: none;
-  z-index: 99999;
-  border-radius: 50%;
-  mix-blend-mode: screen;
-  transition: transform 0.1s ease;
+img, svg { display: block; max-width: 100%; }
+ul { list-style: none; }
+a { color: inherit; }
+button { font: inherit; }
+::selection { background: rgba(0,212,255,0.28); color: var(--white); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 2px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; width: 100%; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
-#cursor {
-  width: 36px; height: 36px;
-  border: 1px solid var(--cyan);
-  transform: translate(-50%,-50%);
-  transition: width .3s, height .3s, border-color .3s, opacity .3s;
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 100000;
+  background: var(--cyan); color: var(--bg);
+  font-family: var(--font-mono); font-size: .8rem; font-weight: 700;
+  padding: .7rem 1rem; border-radius: 3px; text-decoration: none;
+  transition: top .2s;
 }
-#cursor-dot {
-  width: 5px; height: 5px;
-  background: var(--cyan);
-  transform: translate(-50%,-50%);
-}
-body.cursor-hover #cursor {
-  width: 60px; height: 60px;
-  border-color: var(--green);
-  background: rgba(0,255,136,0.05);
-}
+.skip-link:focus { top: 1rem; }
 
 /* ── CANVAS ── */
-#bg-canvas {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  z-index: 0;
-  pointer-events: none;
+#bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* ── PROGRESS BAR ── */
+#progress-bar {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  height: 2px; width: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--violet), var(--green), var(--amber));
+  transform: scaleX(0); transform-origin: left center;
 }
 
 /* ── NAV ── */
 nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
+  position: fixed; top: 0; left: 0; right: 0;
   z-index: 1000;
-  padding: 1.4rem 4rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  padding: 1.4rem var(--pad-x);
   border-bottom: 1px solid transparent;
   transition: background .4s, border-color .4s, padding .3s;
 }
 nav.scrolled {
   background: rgba(4,8,15,0.92);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-color: var(--border);
-  padding: 1rem 4rem;
+  padding: 1rem var(--pad-x);
 }
+html:not(.js) nav { background: rgba(4,8,15,0.92); border-color: var(--border); }
+/* backdrop-filter would trap the fixed mobile overlay inside the nav bar */
+nav.menu-open { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav-inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
 .nav-logo {
   font-family: var(--font-mono);
   font-size: 0.9rem;
   color: var(--cyan);
   letter-spacing: 2px;
   text-transform: uppercase;
+  text-decoration: none;
+  position: relative; z-index: 1001;
 }
 .nav-logo span { color: var(--green); }
-.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links { display: flex; gap: 2.5rem; }
 .nav-links a {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -109,116 +133,121 @@ nav.scrolled {
   text-transform: uppercase;
   transition: color .3s;
   position: relative;
+  padding: .4rem 0;
 }
 .nav-links a::after {
   content: '';
-  position: absolute;
-  bottom: -4px; left: 0;
+  position: absolute; bottom: 0; left: 0;
   width: 0; height: 1px;
   background: var(--cyan);
   transition: width .3s;
 }
 .nav-links a:hover, .nav-links a.active { color: var(--cyan); }
 .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
-.mobile-menu-btn { display: none; background: none; border: none; color: var(--cyan); font-size: 1.3rem; cursor: pointer; }
+.mobile-menu-btn {
+  display: none;
+  background: none; border: none;
+  color: var(--cyan); font-size: 1.3rem;
+  width: 44px; height: 44px;
+  cursor: pointer;
+  position: relative; z-index: 1001;
+}
 
 /* ── HERO ── */
 #hero {
+  position: relative; z-index: 1;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; align-items: center;
+  padding: 8rem var(--pad-x) 6rem;
+  overflow: hidden;
+}
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
+.hero-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(200,216,232,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,216,232,0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 65% 70% at 68% 48%, #000 25%, transparent 75%);
+          mask-image: radial-gradient(ellipse 65% 70% at 68% 48%, #000 25%, transparent 75%);
+}
+.hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(520px 380px at 74% 40%, rgba(0,212,255,0.11), transparent 70%),
+    radial-gradient(460px 360px at 86% 72%, rgba(177,140,255,0.10), transparent 70%),
+    radial-gradient(380px 300px at 58% 78%, rgba(0,255,136,0.05), transparent 70%);
+}
+.hero-grid {
   position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: 4.5rem;
   align-items: center;
-  padding: 0 4rem;
 }
-.hero-inner { max-width: 900px; }
-.hero-label {
+.hero-status {
+  display: inline-flex; align-items: center; gap: .7rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--green);
-  letter-spacing: 4px;
+  font-size: .7rem;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  opacity: 0;
-  animation: fadeUp .8s .2s forwards;
+  color: var(--green);
+  padding: .55rem 1.1rem .55rem .9rem;
+  border: 1px solid rgba(0,255,136,0.25);
+  border-radius: 999px;
+  background: rgba(0,255,136,0.05);
+  margin-bottom: 2rem;
+  opacity: 0; animation: fadeUp .8s .1s forwards;
 }
-.hero-label::before {
-  content: '';
-  display: inline-block;
-  width: 32px; height: 1px;
-  background: var(--green);
+.pulse-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+.pulse-dot::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: inherit;
+  animation: ping2 2s ease-out infinite;
 }
+@keyframes ping2 { from { transform: scale(1); opacity: .7; } to { transform: scale(3.2); opacity: 0; } }
 .hero-name {
   font-family: var(--font-head);
-  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
   font-weight: 800;
+  line-height: .95;
+  letter-spacing: -0.02em;
   color: var(--white);
-  line-height: 1;
-  margin-bottom: 0.5rem;
-  opacity: 0;
-  animation: fadeUp .8s .35s forwards;
+  margin-bottom: 1.5rem;
 }
-.hero-name .glitch {
-  position: relative;
-  display: inline-block;
+.hero-name .line { display: block; opacity: 0; animation: fadeUp .8s .2s forwards; }
+.hero-name .line-grad {
+  background: linear-gradient(90deg, var(--cyan) 0%, var(--violet) 33%, var(--green) 66%, var(--amber) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  padding-bottom: .06em;
+  animation: fadeUp .8s .32s forwards, gradShift 9s 1.2s ease-in-out infinite alternate;
 }
-.hero-name .glitch::before,
-.hero-name .glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  top: 0; left: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
-  opacity: 0;
-}
-.hero-name .glitch::before { color: var(--cyan); animation: glitch1 6s 2s infinite; }
-.hero-name .glitch::after  { color: var(--pink); animation: glitch2 6s 2s infinite; }
-@keyframes glitch1 {
-  0%,94%,100%{opacity:0;transform:none}
-  95%{opacity:.8;transform:translate(-3px,1px)}
-  97%{transform:translate(3px,-1px)}
-  99%{transform:translate(-1px,2px)}
-}
-@keyframes glitch2 {
-  0%,93%,100%{opacity:0;transform:none}
-  94%{opacity:.6;transform:translate(3px,-1px)}
-  96%{transform:translate(-3px,2px)}
-  98%{transform:translate(2px,-2px)}
-}
+@keyframes gradShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 .hero-role {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem;
   font-family: var(--font-mono);
-  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-size: .8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 2rem;
-  opacity: 0;
-  animation: fadeUp .8s .5s forwards;
+  margin-bottom: 1.4rem;
+  opacity: 0; animation: fadeUp .8s .42s forwards;
 }
-.hero-role .typed-text { color: var(--cyan); }
-.hero-role .cursor-blink {
-  display: inline-block;
-  width: 2px; height: 1.1em;
-  background: var(--cyan);
-  vertical-align: text-bottom;
-  animation: blink .8s infinite;
-}
-@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+.hero-role .sep { color: var(--dim); }
 .hero-desc {
-  font-size: 1.05rem;
+  font-size: 1.12rem;
   color: var(--text);
-  max-width: 520px;
-  margin-bottom: 3rem;
-  line-height: 1.8;
-  opacity: 0;
-  animation: fadeUp .8s .65s forwards;
+  max-width: 560px;
+  line-height: 1.75;
+  margin-bottom: 2.4rem;
+  opacity: 0; animation: fadeUp .8s .52s forwards;
 }
+.hero-desc b { font-weight: 500; color: var(--dc); }
 .hero-cta {
-  display: flex;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-  opacity: 0;
-  animation: fadeUp .8s .8s forwards;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .9rem;
+  opacity: 0; animation: fadeUp .8s .62s forwards;
 }
 .btn {
   font-family: var(--font-mono);
@@ -226,121 +255,187 @@ nav.scrolled {
   letter-spacing: 2px;
   text-transform: uppercase;
   text-decoration: none;
-  padding: 0.9rem 2rem;
+  padding: 0.9rem 1.8rem;
+  min-height: 52px;
   border-radius: 3px;
-  transition: all .3s;
+  border: 1px solid transparent;
+  transition: background .25s, border-color .25s, transform .25s, box-shadow .25s, color .25s;
   cursor: pointer;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
 }
-.btn-primary {
-  background: var(--cyan);
-  color: var(--bg);
-  font-weight: 700;
+.btn-primary { background: var(--cyan); color: var(--bg); font-weight: 700; }
+.btn-primary:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,255,136,0.25); }
+.btn-outline { background: transparent; color: var(--cyan); border-color: rgba(0,212,255,0.4); }
+.btn-outline:hover { border-color: var(--cyan); background: rgba(0,212,255,0.06); transform: translateY(-2px); }
+.btn-sm { font-size: .72rem; padding: .75rem 1.4rem; min-height: 44px; }
+.btn-icon {
+  width: 52px; height: 52px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: border-color .25s, color .25s, transform .25s, background .25s;
 }
-.btn-primary:hover {
-  background: var(--green);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(0,255,136,0.25);
+.btn-icon:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.06); transform: translateY(-2px); }
+
+/* live console */
+.hero-visual { position: relative; opacity: 0; animation: consoleIn 1s .45s var(--ease-out) forwards; }
+@keyframes consoleIn { from { opacity: 0; transform: translateY(30px) scale(.97); } to { opacity: 1; transform: none; } }
+.hero-console {
+  position: relative;
+  background: linear-gradient(180deg, rgba(11,19,34,0.94), rgba(5,9,16,0.94));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 12px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.55), 0 0 90px rgba(0,212,255,0.07), inset 0 1px 0 rgba(255,255,255,0.04);
+  transform: perspective(1400px) rotateY(-9deg) rotateX(4deg);
+  transform-origin: 60% 50%;
+  transition: transform .8s var(--ease-out);
 }
-.btn-outline {
-  background: transparent;
-  color: var(--cyan);
-  border: 1px solid rgba(0,212,255,0.4);
-}
-.btn-outline:hover {
-  border-color: var(--cyan);
-  background: rgba(0,212,255,0.06);
-  transform: translateY(-2px);
-}
-.hero-scroll {
-  position: absolute;
-  bottom: 2.5rem; left: 4rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+.hero-console:hover { transform: perspective(1400px) rotateY(-2deg) rotateX(1deg); }
+.console-bar {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border-soft);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: .64rem;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+.console-title { flex: 1; text-align: center; }
+.console-live { display: inline-flex; align-items: center; gap: .45rem; margin-left: auto; color: var(--green); text-transform: uppercase; }
+.console-live .pulse-dot { width: 6px; height: 6px; }
+.console-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; padding: .8rem; }
+.panel {
+  --dc: var(--cyan);
+  position: relative;
+  display: flex; flex-direction: column;
+  padding: .7rem .8rem .65rem;
+  background: rgba(6,11,20,0.9);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: border-color .3s, box-shadow .3s, transform .3s;
+}
+.panel::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, var(--dc), transparent 80%);
+  opacity: .8;
+}
+.panel:hover, .panel:focus-visible {
+  border-color: color-mix(in srgb, var(--dc) 50%, transparent);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--dc) 14%, transparent);
+  transform: translateY(-2px);
+}
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: .55rem;
+}
+.panel-label { display: inline-flex; align-items: center; gap: .45rem; color: var(--dc); white-space: nowrap; }
+.panel-label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dc); box-shadow: 0 0 8px var(--dc); }
+.panel-read { color: var(--muted); letter-spacing: .5px; text-transform: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel canvas { display: block; width: 100%; height: 108px; }
+.panel-go {
+  position: absolute; right: .7rem; bottom: .45rem;
+  font-family: var(--font-mono); font-size: .58rem; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--dc);
+  opacity: 0; transform: translateX(-4px);
+  transition: opacity .25s, transform .25s;
+  background: rgba(6,11,20,0.9); padding-left: .4rem;
+}
+.panel:hover .panel-go, .panel:focus-visible .panel-go { opacity: 1; transform: none; }
+.log {
+  height: 108px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  font-family: var(--font-mono);
+  font-size: .63rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: logIn .35s var(--ease-out); }
+.log .cmd { color: var(--white); }
+.log .ok { color: var(--green); }
+.log .req { color: var(--text); }
+@keyframes logIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.console-status {
+  display: flex; justify-content: space-between; gap: 1rem;
+  padding: .6rem 1rem .7rem;
+  border-top: 1px solid var(--border-soft);
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.console-status .ok { color: var(--green); }
+@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+.hero-scroll {
+  position: absolute; bottom: 2.2rem; left: max(var(--pad-x), calc((100% - var(--wrap)) / 2));
+  display: flex; align-items: center; gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   color: var(--muted);
   letter-spacing: 3px;
   text-transform: uppercase;
-  opacity: 0;
-  animation: fadeUp .8s 1.2s forwards;
+  opacity: 0; animation: fadeUp .8s 1.2s forwards;
 }
-.scroll-line {
-  width: 40px; height: 1px;
-  background: var(--muted);
-  position: relative;
-  overflow: hidden;
-}
+.scroll-line { width: 40px; height: 1px; background: var(--dim); position: relative; overflow: hidden; }
 .scroll-line::after {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
+  content: ''; position: absolute; top: 0; left: -100%;
   width: 100%; height: 100%;
   background: var(--cyan);
   animation: lineAnim 2s 1.5s infinite;
 }
-@keyframes lineAnim {
-  0%{left:-100%} 100%{left:100%}
-}
+@keyframes lineAnim { 0%{left:-100%} 100%{left:100%} }
 
 /* ── STATS ── */
 .stats-strip {
-  position: relative;
-  z-index: 1;
+  position: relative; z-index: 1;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: var(--bg2);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   overflow: hidden;
 }
-.stat-item {
-  padding: 2.5rem 2rem;
-  text-align: center;
-  position: relative;
-  border-right: 1px solid var(--border);
-}
+.stat-item { padding: 2.5rem 2rem; text-align: center; position: relative; border-right: 1px solid var(--border); }
 .stat-item:last-child { border-right: none; }
 .stat-item::before {
   content: '';
-  position: absolute;
-  bottom: 0; left: 0;
-  width: 0; height: 2px;
+  position: absolute; bottom: 0; left: 0;
+  width: 100%; height: 2px;
   background: linear-gradient(90deg, var(--cyan), var(--green));
-  transition: width .6s;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .6s var(--ease-out);
 }
-.stat-item.in-view::before { width: 100%; }
+.stat-item.in-view::before { transform: scaleX(1); }
 .stat-num {
   font-family: var(--font-head);
-  font-size: 2.8rem;
-  font-weight: 800;
+  font-size: 2.8rem; font-weight: 800;
   color: var(--white);
-  line-height: 1;
-  display: block;
+  line-height: 1; display: block;
+  font-variant-numeric: tabular-nums;
 }
 .stat-num .accent { color: var(--cyan); }
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--muted);
-  margin-top: 0.4rem;
-  display: block;
+  margin-top: 0.5rem; display: block;
 }
 
 /* ── SECTIONS ── */
-section { position: relative; z-index: 1; padding: 7rem 4rem; }
-.section-header {
-  margin-bottom: 4rem;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
+section { position: relative; z-index: 1; padding: 7rem var(--pad-x); }
+.section-alt { background: var(--bg2); }
+.section-header { margin-bottom: 3.5rem; display: flex; align-items: center; gap: 1.5rem; }
 .section-tag {
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -354,14 +449,7 @@ section { position: relative; z-index: 1; padding: 7rem 4rem; }
   padding-left: 0.6rem;
   line-height: 1;
 }
-.section-title-wrap {}
-.section-num {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  letter-spacing: 3px;
-  margin-bottom: 0.3rem;
-}
+.section-num { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 3px; margin-bottom: 0.3rem; }
 .section-title {
   font-family: var(--font-head);
   font-size: clamp(2rem, 4vw, 3.2rem);
@@ -369,748 +457,1370 @@ section { position: relative; z-index: 1; padding: 7rem 4rem; }
   color: var(--white);
   line-height: 1.1;
 }
+.section-intro { max-width: 680px; color: var(--muted); font-size: 1.05rem; margin: -1.5rem 0 3rem; }
+.section-intro strong { color: var(--text); font-weight: 500; }
+
+/* ── FEATURED BUILD (POS) ── */
+.feature { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+.feature-media { position: sticky; top: 6.5rem; }
+.device {
+  border-radius: 12px;
+  border: 1px solid rgba(0,212,255,0.2);
+  background: #060b14;
+  overflow: hidden;
+  box-shadow: 0 40px 90px rgba(0,0,0,0.5), 0 0 70px rgba(0,212,255,0.06);
+}
+.device-bar {
+  display: flex; align-items: center; gap: .45rem;
+  padding: .65rem .9rem;
+  background: #0a1220;
+  border-bottom: 1px solid var(--border-soft);
+}
+.device-url {
+  flex: 1; margin-left: .6rem;
+  font-family: var(--font-mono); font-size: .64rem; letter-spacing: .5px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.04);
+  border-radius: 4px;
+  padding: .28rem .7rem;
+}
+.device-expand {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: none;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--muted);
+  font-size: .72rem;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.device-expand:hover, .device-expand:focus-visible { color: var(--cyan); border-color: rgba(0,212,255,0.45); }
+html:not(.js) .device-expand { display: none; }
+.device-url i { margin-right: .4rem; font-size: .85em; color: var(--green); }
+.device-screen { position: relative; aspect-ratio: 1600 / 923; background: #070c16; overflow: hidden; }
+.js .device-screen { cursor: zoom-in; }
+.shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.js .shot { opacity: 0; transform: scale(1.02); transition: opacity .55s var(--ease-out), transform 1.1s var(--ease-out); }
+.js .shot.is-active { opacity: 1; transform: none; }
+html:not(.js) .shot:not(:first-child) { display: none; }
+
+/* screenshot picker */
+.shot-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+html:not(.js) .shot-tabs { display: none; }
+.shot-tab {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 44px; padding: .5rem .95rem;
+  font-family: var(--font-mono); font-size: .7rem; letter-spacing: .5px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+  justify-content: center;
+}
+.shot-tab i { font-size: .78rem; transition: color .2s; }
+.shot-tab:hover { color: var(--text); border-color: rgba(0,212,255,0.3); }
+.shot-tab[aria-pressed="true"] { color: var(--white); border-color: rgba(0,212,255,0.5); background: rgba(0,212,255,0.07); }
+.shot-tab[aria-pressed="true"] i { color: var(--cyan); }
+.shot-tab::after {
+  content: ''; position: absolute; left: 0; bottom: 0;
+  width: 100%; height: 2px;
+  background: var(--cyan);
+  transform: scaleX(0); transform-origin: left;
+}
+.is-timing .shot-tab[aria-pressed="true"]::after { animation: shotTimer var(--shot-dur, 6s) linear forwards; }
+@keyframes shotTimer { to { transform: scaleX(1); } }
+.shot-caption { margin-top: .85rem; font-size: .9rem; line-height: 1.6; color: var(--muted); min-height: 3.2em; }
+
+/* full-size screenshot viewer */
+.lightbox {
+  margin: auto;
+  width: min(95vw, 1600px, calc((100dvh - 6rem) * 1.733));
+  max-width: none; max-height: none;
+  padding: 0;
+  border: 1px solid rgba(0,212,255,0.25);
+  border-radius: 10px;
+  background: #060b14;
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.7);
+}
+.lightbox[open] { animation: lbIn .3s var(--ease-out); }
+@keyframes lbIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.lightbox::backdrop { background: rgba(2,6,12,0.88); backdrop-filter: blur(4px); }
+html:has(.lightbox[open]) { overflow: hidden; }
+.lightbox-bar {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .45rem .5rem .45rem 1rem;
+  background: #0a1220;
+  border-bottom: 1px solid var(--border-soft);
+}
+.lightbox-title { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lightbox-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex: none;
+  border-radius: 6px; border: 1px solid transparent;
+  background: transparent; color: var(--muted);
+  font-size: .85rem; cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.lightbox-btn:hover, .lightbox-btn:focus-visible { color: var(--cyan); border-color: rgba(0,212,255,0.4); }
+.lightbox img { display: block; width: 100%; height: auto; }
+
+.feature-eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .7rem;
+  font-family: var(--font-mono); font-size: .7rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+.feature-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 1rem;
+}
+.feature-desc { font-size: 1.02rem; color: var(--text); margin-bottom: 1.5rem; }
+.feature-points { display: grid; gap: .85rem; margin-bottom: 1.6rem; }
+.feature-points li { display: flex; gap: .85rem; align-items: flex-start; color: var(--muted); font-size: .95rem; }
+.feature-points i { color: var(--cyan); width: 18px; margin-top: .32rem; font-size: .85rem; flex: none; text-align: center; }
+.feature-points b { color: var(--white); font-weight: 600; }
+.feature-sub { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .5px; color: var(--cyan); margin: -.35rem 0 1.15rem; }
+
+.feature-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.6rem; }
+.feature-stats li { padding: .75rem .8rem .7rem; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface); }
+.feature-stats b { display: block; font-family: var(--font-head); font-weight: 800; font-size: 1.4rem; line-height: 1.1; color: var(--white); }
+.feature-stats span { display: block; margin-top: .3rem; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .4px; line-height: 1.35; color: var(--muted); }
+
+.eng { margin-top: 4.5rem; }
+.eng-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: 1.5rem; }
+.eng-label { font-family: var(--font-mono); font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.eng-title { font-family: var(--font-head); font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 800; color: var(--white); line-height: 1.2; }
+.eng-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.eng-card {
+  display: flex; flex-direction: column;
+  padding: 1.35rem 1.4rem 1.3rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color .3s, box-shadow .3s;
+}
+.eng-card:hover { border-color: rgba(0,212,255,0.32); box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+.eng-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; margin-bottom: 1rem;
+  border-radius: 8px;
+  background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+  color: var(--cyan); font-size: .9rem;
+}
+.eng-card h4 { font-family: var(--font-head); font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--white); margin-bottom: .5rem; }
+.eng-card p { font-size: .88rem; line-height: 1.65; color: var(--muted); margin-bottom: 1.1rem; }
+.eng-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.eng-foot ul { display: flex; flex-wrap: wrap; gap: .35rem; }
+.eng-foot code { font-family: var(--font-mono); font-size: .64rem; color: var(--text); margin-right: .2rem; }
+.eng-foot li { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .4px; padding: .16rem .5rem; border-radius: 3px; color: #8fdcf0; background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.14); }
+.eng-more {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
+  margin-top: 1rem; padding: 1.1rem 1.3rem;
+  border: 1px dashed var(--border-soft); border-radius: 10px;
+}
+.eng-more ul { display: flex; flex-wrap: wrap; gap: .45rem; }
+.eng-more li { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .3px; padding: .28rem .6rem; border-radius: 4px; color: var(--text); background: rgba(255,255,255,0.03); border: 1px solid var(--border-soft); }
+
+/* ── FOCUS AREAS (domains) ── */
+.domain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.domain-card {
+  --dc: var(--cyan);
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  scroll-margin-top: 96px;
+}
+.domain-card::before {
+  content: '';
+  position: absolute; inset: 0 0 auto 0; height: 2px; z-index: 1;
+  background: linear-gradient(90deg, var(--dc), transparent 75%);
+}
+.domain-card:hover, .domain-card:focus-within, .domain-card:target {
+  border-color: color-mix(in srgb, var(--dc) 45%, transparent);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 0 0 1px color-mix(in srgb, var(--dc) 12%, transparent);
+}
+.domain-viz {
+  height: 170px;
+  position: relative;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--border-soft);
+  background-color: rgba(255,255,255,0.012);
+  background-image:
+    linear-gradient(rgba(200,216,232,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,216,232,0.035) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.domain-viz::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 130%, color-mix(in srgb, var(--dc) 16%, transparent), transparent 65%);
+  pointer-events: none;
+}
+.domain-body { padding: 1.6rem 1.75rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+.domain-index {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dc);
+  display: flex; align-items: center; gap: .6rem;
+  margin-bottom: .55rem;
+}
+.domain-title { font-family: var(--font-head); font-size: 1.45rem; font-weight: 800; color: var(--white); line-height: 1.2; margin-bottom: .6rem; }
+.domain-desc { color: var(--muted); font-size: .95rem; margin-bottom: 1.2rem; }
+.domain-focus { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.2rem; }
+.domain-focus li {
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .5px;
+  padding: .3rem .65rem;
+  border-radius: 3px;
+  color: color-mix(in srgb, var(--dc) 70%, var(--white));
+  border: 1px solid color-mix(in srgb, var(--dc) 28%, transparent);
+  background: color-mix(in srgb, var(--dc) 6%, transparent);
+}
+.domain-foot { margin-top: auto; }
+.domain-cta {
+  display: inline-flex; align-items: center; gap: .6rem;
+  min-height: 44px;
+  padding: 0;
+  background: none; border: none;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dc);
+  cursor: pointer;
+}
+.domain-cta i { transition: transform .25s; }
+.domain-cta:hover i { transform: translateX(4px); }
+
+/* domain visuals */
+.viz { width: 100%; height: 100%; position: relative; z-index: 1; }
+.viz .stroke { fill: none; stroke: var(--dc); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.viz .faint { fill: none; stroke: rgba(200,216,232,0.13); stroke-width: 1; }
+.viz .faint-strong { fill: none; stroke: color-mix(in srgb, var(--dc) 40%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
+.js .viz .draw {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.1s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+.js .in-view .viz .draw { stroke-dashoffset: 0; }
+.viz .pulse {
+  fill: none; stroke: var(--dc); stroke-width: 2.4; stroke-linecap: round;
+  stroke-dasharray: .07 1.2; stroke-dashoffset: .1;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--dc));
+}
+.domain-card:hover .viz .pulse, .domain-card:focus-within .viz .pulse {
+  opacity: 1;
+  animation: vizPulse 1.7s linear infinite backwards;
+  animation-delay: calc(var(--i, 0) * .42s);
+}
+@keyframes vizPulse { from { stroke-dashoffset: .1; } to { stroke-dashoffset: -1.2; } }
+.js .viz .box-fill, .js .viz-hw .chip, .js .viz-hw .chip-notch, .js .viz-hw .via, .js .viz-q .last { opacity: 0; transition: opacity .5s ease .45s; }
+.js .in-view .viz .box-fill, .js .in-view .viz-hw .chip, .js .in-view .viz-hw .chip-notch, .js .in-view .viz-hw .via, .js .in-view .viz-q .last { opacity: 1; }
+/* software */
+.viz-sw .seg { transform-box: fill-box; transform-origin: left center; }
+.js .viz-sw .seg {
+  transform: scaleX(0); transform-box: fill-box; transform-origin: left center;
+  transition: transform .45s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.js .in-view .viz-sw .seg { transform: scaleX(1); }
+.viz-sw .seg.k { fill: var(--dc); }
+.viz-sw .seg.i { fill: rgba(200,216,232,0.32); }
+.viz-sw .seg.p { fill: rgba(200,216,232,0.16); }
+.viz-sw .seg.s { fill: var(--green); fill-opacity: .7; }
+.viz-sw .seg.f { fill: var(--white); fill-opacity: .55; }
+.viz-sw .caret { fill: var(--dc); animation: blink 1s step-end infinite; }
+.viz-sw .box-fill { fill: var(--dc); fill-opacity: .35; }
+/* ml */
+.viz-ml .node { fill: var(--bg); stroke: var(--dc); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; }
+.js .viz-ml .node {
+  transform: scale(0);
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), filter .3s;
+  transition-delay: calc(200ms + var(--i, 0) * 45ms);
+}
+.viz-ml .node.out { fill: color-mix(in srgb, var(--dc) 35%, var(--bg)); }
+.js .in-view .viz-ml .node { transform: scale(1); }
+.domain-card:hover .viz-ml .node.out { filter: drop-shadow(0 0 6px var(--dc)); }
+/* quant */
+.viz-q .grid { fill: none; stroke: rgba(200,216,232,0.08); stroke-dasharray: 2 4; }
+.viz-q .candle { transform-box: fill-box; transform-origin: center; }
+.js .viz-q .candle {
+  transform: scaleY(0); transform-box: fill-box; transform-origin: center;
+  transition: transform .4s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.js .in-view .viz-q .candle { transform: scaleY(1); }
+.viz-q .wick { fill: none; stroke-width: 1.2; }
+.viz-q .up .wick { stroke: var(--dc); }
+.viz-q .up .body { fill: var(--dc); }
+.viz-q .down .wick { stroke: var(--pink); stroke-opacity: .8; }
+.viz-q .down .body { fill: var(--bg); stroke: var(--pink); stroke-width: 1.2; }
+.viz-q .ma { fill: none; stroke: var(--white); stroke-opacity: .55; stroke-width: 1.2; stroke-linejoin: round; }
+.viz-q .last { fill: var(--dc); }
+.domain-card:hover .viz-q .last { animation: ping 1.2s ease-out infinite; }
+@keyframes ping { 0%,100% { filter: drop-shadow(0 0 0 var(--dc)); } 50% { filter: drop-shadow(0 0 6px var(--dc)); } }
+/* hardware */
+.viz-hw .chip { fill: color-mix(in srgb, var(--dc) 10%, var(--bg)); stroke: var(--dc); stroke-width: 1.4; }
+.viz-hw .chip-notch { fill: var(--dc); fill-opacity: .6; }
+.viz-hw .trace { stroke-width: 1.2; stroke-opacity: .75; }
+.viz-hw .via { fill: var(--bg); stroke: var(--dc); stroke-width: 1.4; }
+.domain-card:hover .viz-hw .clock, .domain-card:focus-within .viz-hw .clock { animation: clockScroll 1.2s linear infinite; }
+@keyframes clockScroll { to { transform: translateX(-40px); } }
+
+/* ── PROJECTS ── */
+.project-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; }
+.project-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.filter-btn {
+  --dc: var(--cyan);
+  display: inline-flex; align-items: center; gap: .55rem;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: .5rem 1.1rem;
+  background: transparent;
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color .25s, color .25s, background .25s;
+}
+.filter-btn .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dc); }
+.filter-btn .count { font-size: .64rem; letter-spacing: 0; opacity: .75; }
+.filter-btn:hover, .filter-btn[aria-pressed="true"] {
+  border-color: var(--dc);
+  color: var(--white);
+  background: color-mix(in srgb, var(--dc) 8%, transparent);
+}
+.filter-btn[hidden] { display: none; }
+.project-status { font-family: var(--font-mono); font-size: .7rem; letter-spacing: 1px; color: var(--muted); }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1.5rem; }
+.project-card {
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  transition: transform .4s var(--ease-out), border-color .4s, box-shadow .4s;
+}
+.project-card[hidden] { display: none; }
+.project-card:hover {
+  border-color: rgba(0,212,255,0.35);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,212,255,0.08);
+}
+.project-card.is-entering { animation: cardIn .35s var(--ease-out) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.project-img-wrap { aspect-ratio: 16 / 9; overflow: hidden; position: relative; background: linear-gradient(135deg, #080e1a, #0d1a2e); }
+.project-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  opacity: .8;
+  transition: transform .5s var(--ease-out), opacity .5s;
+}
+.project-img-wrap::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(4,8,15,0.6));
+  pointer-events: none;
+}
+.project-card:hover .project-img-wrap img { transform: scale(1.05); opacity: .95; }
+.project-body { padding: 1.4rem 1.5rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+.project-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.project-index { font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); letter-spacing: 2px; }
+.project-domains { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+.dbadge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dc);
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--dc) 32%, transparent);
+}
+.dbadge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--dc); }
+.project-name { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; color: var(--white); line-height: 1.3; margin-bottom: 0.55rem; }
+.project-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.1rem; }
+.project-tech { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.3rem; }
+.project-tech li {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: .5px;
+  padding: 0.22rem 0.55rem;
+  background: rgba(0,212,255,0.07);
+  border: 1px solid rgba(0,212,255,0.16);
+  color: #8fdcf0;
+  border-radius: 2px;
+}
+.project-links { margin-top: auto; display: flex; gap: .6rem; flex-wrap: wrap; }
+.proj-link {
+  display: inline-flex; align-items: center; gap: .5rem;
+  min-height: 40px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  text-decoration: none;
+  border-radius: 3px;
+  border: 1px solid rgba(255,255,255,0.16);
+  color: var(--white);
+  transition: border-color .2s, color .2s, background .2s;
+}
+a.proj-link:hover { border-color: var(--cyan); color: var(--cyan); }
+.proj-link.primary { background: var(--cyan); border-color: var(--cyan); color: var(--bg); font-weight: 700; }
+a.proj-link.primary:hover { background: var(--green); border-color: var(--green); color: var(--bg); }
+.proj-link.private { color: var(--muted); border-style: dashed; }
+.proj-link i { font-size: .8em; }
+.more-link {
+  display: inline-flex; align-items: center; gap: .6rem;
+  margin-top: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-decoration: none;
+  min-height: 44px;
+}
+.more-link i { transition: transform .25s; }
+.more-link:hover i { transform: translateX(4px); }
 
 /* ── ABOUT ── */
-.about-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: start;
-}
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
 .about-text p { color: var(--text); margin-bottom: 1.2rem; font-size: 1.05rem; }
+.about-text .hero-cta { opacity: 1; animation: none; margin-top: 1.8rem; }
 .terminal {
   background: #030609;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
   font-family: var(--font-mono);
+  transition: border-color .3s, box-shadow .3s;
 }
+.terminal:focus-within { border-color: rgba(0,212,255,0.45); box-shadow: 0 0 0 3px rgba(0,212,255,0.12); }
 .terminal-bar {
   background: #0a1220;
   padding: 0.7rem 1rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
   border-bottom: 1px solid var(--border);
 }
 .dot { width: 10px; height: 10px; border-radius: 50%; }
 .dot.red { background: #ff5f57; }
 .dot.yellow { background: #febc2e; }
 .dot.green { background: #28c840; }
-.terminal-title {
-  flex: 1;
-  text-align: center;
-  font-size: 0.68rem;
-  color: var(--muted);
-  letter-spacing: 2px;
-}
+.terminal-title { flex: 1; text-align: center; font-size: 0.68rem; color: var(--muted); letter-spacing: 2px; }
 .terminal-body { padding: 1.5rem; font-size: 0.82rem; line-height: 1.9; }
 .terminal-body .prompt { color: var(--green); }
 .terminal-body .cmd { color: var(--cyan); }
 .terminal-body .out { color: var(--text); }
 .terminal-body .key { color: #ff9f43; }
 .terminal-body .val { color: var(--green); }
-
-/* ── PROJECTS ── */
-.project-filters {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 3rem;
-  flex-wrap: wrap;
-}
-.filter-btn {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  padding: 0.5rem 1.2rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all .3s;
-}
-.filter-btn:hover, .filter-btn.active {
-  border-color: var(--cyan);
+.term-out { margin-top: 1rem; min-height: 1.9em; }
+.term-out .line { white-space: pre-wrap; word-break: break-word; color: var(--text); }
+.term-out .echo { color: var(--cyan); }
+.term-out .accent { color: var(--green); }
+.term-out .dim { color: var(--muted); }
+.term-out .err { color: var(--pink); }
+.term-input-row { display: flex; align-items: center; gap: .1rem; }
+.term-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
   color: var(--cyan);
-  background: rgba(0,212,255,0.06);
+  font: inherit;
+  caret-color: var(--green);
+  padding: .2rem 0;
 }
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.5rem;
-}
-.project-card {
+.term-input::placeholder { color: var(--muted); opacity: .8; }
+
+/* ── TOOLKIT ── */
+.toolkit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.tool-group {
+  --dc: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  transition: all .4s cubic-bezier(.25,.8,.25,1);
-  position: relative;
-  transform-style: preserve-3d;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 1.5rem 1.5rem 1.6rem;
+  transition: border-color .3s;
 }
-.project-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(0,212,255,0.05), transparent);
-  opacity: 0;
-  transition: opacity .4s;
-}
-.project-card:hover { 
-  border-color: rgba(0,212,255,0.4);
-  transform: translateY(-8px);
-  box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,212,255,0.1);
-}
-.project-card:hover::before { opacity: 1; }
-.project-card.hidden { display: none; }
-.project-img-wrap {
-  height: 200px;
-  background: linear-gradient(135deg, #080e1a, #0d1a2e);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.project-img-wrap img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  transition: transform .5s;
-  opacity: 0.7;
-}
-.project-card:hover .project-img-wrap img { transform: scale(1.06); opacity: 0.9; }
-.project-img-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(4,8,15,0.85);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  opacity: 0;
-  transition: opacity .35s;
-  backdrop-filter: blur(4px);
-}
-.project-card:hover .project-img-overlay { opacity: 1; }
-.project-tech-tags {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 0 1rem;
-}
-.project-tech-tags span {
+.tool-group:hover { border-color: color-mix(in srgb, var(--dc) 40%, transparent); }
+.tool-title {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 1px;
-  padding: 0.25rem 0.6rem;
-  background: rgba(0,212,255,0.1);
-  border: 1px solid rgba(0,212,255,0.2);
-  color: var(--cyan);
-  border-radius: 2px;
-}
-.project-overlay-links { display: flex; gap: 0.75rem; }
-.proj-link {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 2px;
+  font-size: .72rem;
+  font-weight: 400;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  padding: 0.6rem 1.2rem;
-  text-decoration: none;
-  border-radius: 2px;
-  transition: all .2s;
+  color: var(--dc);
+  display: flex; align-items: center; gap: .65rem;
+  margin-bottom: 1.1rem;
 }
-.proj-link.primary { background: var(--cyan); color: var(--bg); font-weight: 700; }
-.proj-link.primary:hover { background: var(--green); }
-.proj-link.secondary { border: 1px solid rgba(255,255,255,0.2); color: var(--white); }
-.proj-link.secondary:hover { border-color: var(--white); }
-.project-body { padding: 1.5rem; }
-.project-index {
+.tool-title .dot { width: 7px; height: 7px; background: var(--dc); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips li {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--muted);
-  letter-spacing: 2px;
-  margin-bottom: 0.4rem;
-}
-.project-name {
-  font-family: var(--font-head);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--white);
-  margin-bottom: 0.6rem;
-}
-.project-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
-
-/* ── SKILLS ── */
-#skills { background: var(--bg2); }
-.skills-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-}
-.skill-group-title {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: var(--cyan);
-  margin-bottom: 2rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.skill-group-title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-.skill-item { margin-bottom: 1.8rem; }
-.skill-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 0.5rem;
-}
-.skill-name {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: .74rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
   color: var(--text);
+  transition: border-color .25s, color .25s, transform .25s;
 }
-.skill-pct {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-.skill-bar {
-  height: 3px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 2px;
-  overflow: hidden;
-  position: relative;
-}
-.skill-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--cyan), var(--green));
-  transition: width 1.2s cubic-bezier(.25,.8,.25,1);
-  position: relative;
-}
-.skill-fill::after {
-  content: '';
-  position: absolute;
-  right: 0; top: 0;
-  width: 4px; height: 100%;
-  background: var(--white);
-  filter: blur(2px);
-  opacity: 0.8;
-}
-.tech-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1rem;
-}
-.tech-chip {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 1px;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--muted);
-  transition: all .25s;
-  cursor: default;
-}
-.tech-chip:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0,212,255,0.05);
-  transform: translateY(-2px);
-}
+.chips li:hover { border-color: var(--dc); color: var(--white); transform: translateY(-2px); }
 
 /* ── CONTACT ── */
-.contact-wrap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
-  align-items: start;
-}
+.contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
 .contact-tagline {
   font-family: var(--font-head);
-  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
   font-weight: 800;
   color: var(--white);
   line-height: 1.2;
   margin-bottom: 1.2rem;
 }
 .contact-tagline span { color: var(--cyan); }
-.contact-body { color: var(--muted); margin-bottom: 2.5rem; font-size: 1rem; }
+.contact-body { color: var(--muted); margin-bottom: 2.5rem; font-size: 1rem; max-width: 520px; }
 .contact-links { display: flex; flex-direction: column; gap: 0.75rem; }
 .contact-link-item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+  display: flex; align-items: center; gap: 1rem;
   text-decoration: none;
   color: var(--text);
   padding: 0.9rem 1.2rem;
   border: 1px solid var(--border);
   border-radius: 4px;
-  transition: all .3s;
+  transition: border-color .3s, color .3s, background .3s, transform .3s;
   font-family: var(--font-mono);
   font-size: 0.82rem;
 }
-.contact-link-item:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  background: rgba(0,212,255,0.04);
-  transform: translateX(6px);
-}
+.contact-link-item:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.04); transform: translateX(6px); }
 .contact-link-item i { width: 16px; color: var(--cyan); }
 .contact-link-item .clink-label { color: var(--muted); font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; }
-.contact-link-item .clink-val { margin-top: 0.1rem; }
+.contact-link-item .clink-val { margin-top: 0.1rem; word-break: break-word; }
 .contact-cta-group { display: flex; flex-direction: column; gap: 1rem; }
-.cta-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 2rem;
-  transition: border-color .3s;
-}
+.cta-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2rem; transition: border-color .3s; }
 .cta-card:hover { border-color: rgba(0,212,255,0.3); }
-.cta-card-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--green);
-  margin-bottom: 0.75rem;
-}
-.cta-card-title {
-  font-family: var(--font-head);
-  font-size: 1.1rem;
-  color: var(--white);
-  font-weight: 700;
-  margin-bottom: 0.4rem;
-}
-.cta-card-desc { font-size: 0.88rem; color: var(--muted); }
+.cta-card-label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 3px; text-transform: uppercase; color: var(--green); margin-bottom: 0.75rem; }
+.cta-card-title { font-family: var(--font-head); font-size: 1.1rem; color: var(--white); font-weight: 700; margin-bottom: 0.4rem; }
+.cta-card-desc { font-size: 0.9rem; color: var(--muted); }
+.cta-domains { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 
 /* ── FOOTER ── */
 footer {
   position: relative; z-index: 1;
   border-top: 1px solid var(--border);
-  padding: 2rem 4rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  padding: 2rem var(--pad-x);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--muted);
   letter-spacing: 1px;
 }
-footer span { color: var(--cyan); }
+.footer-inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+footer .name { color: var(--cyan); }
 .footer-links { display: flex; gap: 2rem; }
-.footer-links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+.footer-links a { color: var(--muted); text-decoration: none; transition: color .2s; padding: .4rem 0; }
 .footer-links a:hover { color: var(--cyan); }
 
-/* ── ANIMATIONS ── */
-@keyframes fadeUp {
-  from { opacity:0; transform: translateY(24px); }
-  to   { opacity:1; transform: translateY(0); }
-}
-.reveal {
+/* ── REVEAL ── */
+@keyframes fadeUp { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+.js .reveal {
   opacity: 0;
   transform: translateY(32px);
-  transition: opacity .7s ease, transform .7s ease;
+  transition: opacity .7s ease, transform .7s ease, border-color .35s, box-shadow .35s;
 }
-.reveal.in-view { opacity: 1; transform: none; }
+.js .reveal.in-view { opacity: 1; transform: none; }
+.js .domain-card.in-view:hover { transform: translateY(-4px); }
+.js .project-card.in-view:hover { transform: translateY(-6px); }
 .reveal-delay-1 { transition-delay: .1s; }
 .reveal-delay-2 { transition-delay: .2s; }
 .reveal-delay-3 { transition-delay: .3s; }
-.reveal-delay-4 { transition-delay: .4s; }
 
 /* ── SCROLLBAR ── */
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
 
-/* ── PROGRESS BAR ── */
-#progress-bar {
-  position: fixed;
-  top: 0; left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--cyan), var(--green));
-  z-index: 9999;
-  width: 0;
-  transition: width .1s linear;
+/* ── RESPONSIVE ── */
+@media (max-width: 1200px) {
+  .nav-links { gap: 1.8rem; }
 }
-
-/* ── MOBILE ── */
+@media (max-width: 1100px) {
+  .toolkit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+  .hero-name { font-size: clamp(2.6rem, 13vw, 5.4rem); }
+  .hero-visual { max-width: 640px; }
+  .hero-console, .hero-console:hover { transform: none; }
+  .hero-scroll { display: none; }
+  .feature { grid-template-columns: 1fr; gap: 2.5rem; }
+  .feature-media { position: static; }
+  .eng-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
-  nav { padding: 1.2rem 1.5rem; }
-  nav.scrolled { padding: 1rem 1.5rem; }
-  .nav-links { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg); flex-direction: column; justify-content: center; align-items: center; gap: 2rem; z-index: 999; }
+  :root { --pad-x: 1.5rem; }
+  .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .nav-links {
+    display: none;
+    position: fixed; inset: 0;
+    height: 100vh; height: 100dvh;
+    background: var(--bg);
+    flex-direction: column; justify-content: center; align-items: center;
+    gap: 1.6rem;
+    z-index: 999;
+  }
   .nav-links.open { display: flex; }
-  .nav-links a { font-size: 1.1rem; }
-  .mobile-menu-btn { display: block; z-index: 1001; }
-  #hero { padding: 0 1.5rem; padding-top: 6rem; }
-  .hero-scroll { left: 1.5rem; }
-  section { padding: 4rem 1.5rem; }
-  .about-grid, .skills-layout, .contact-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+  .nav-links a { font-size: 1.05rem; }
+  #hero { padding-top: 7rem; padding-bottom: 5rem; }
+  section { padding: 4.5rem var(--pad-x); }
+  .about-grid, .contact-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+  .domain-grid { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: 1fr 1fr; }
   .stat-item:nth-child(2) { border-right: none; }
-  .stat-item:nth-child(3) { border-top: 1px solid var(--border); }
-  footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+  .stat-item:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .section-intro { margin-top: -1rem; }
 }
 @media (max-width: 600px) {
-  .hero-cta { flex-direction: column; }
-  .project-grid { grid-template-columns: 1fr; }
-  .stats-strip { grid-template-columns: 1fr; }
-  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .hero-cta .btn { flex: 1 1 100%; }
+  .status-extra { display: none; }
+  .console-grid { gap: .5rem; padding: .55rem; }
+  .panel { padding: .55rem .6rem .5rem; }
+  .panel canvas, .log { height: 78px; }
+  .log { font-size: .56rem; }
+  .panel-read { font-size: .56rem; }
+  .console-title { display: none; }
+  .panel-head { flex-direction: column; align-items: flex-start; gap: .2rem; }
+  .console-status span:last-child { display: none; }
+  .shot-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .shot-tab { justify-content: center; }
+  .feature-stats { grid-template-columns: 1fr 1fr; }
+  .eng-grid { grid-template-columns: 1fr; }
+  .eng-card { padding: 1.2rem 1.2rem 1.15rem; }
+  .toolkit-grid { grid-template-columns: 1fr; }
+  .stat-item { padding: 2rem 1rem; }
+  .stat-num { font-size: 2.3rem; }
+  .stat-label { letter-spacing: 2px; }
+  .domain-body { padding: 1.4rem 1.3rem 1.2rem; }
+  .domain-viz { height: 130px; padding: .8rem 1rem; }
+  .term-input { font-size: 16px; } /* stops iOS zooming on focus */
+  .section-tag { display: none; }
+}
+
+@media (max-width: 380px) {
+  .shot-tab { padding: .5rem .6rem; }
+  .shot-tab i { display: none; }
+}
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0s !important;
+  }
+  .viz .pulse, .viz-sw .caret, .shot-tab::after { display: none; }
+  .hero-console, .hero-console:hover { transform: none; }
 }
 </style>
 </head>
 <body>
 
-<div id="cursor"></div>
-<div id="cursor-dot"></div>
-<div id="progress-bar"></div>
-<canvas id="bg-canvas"></canvas>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="progress-bar" aria-hidden="true"></div>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
 
 <!-- NAV -->
-<nav id="navbar">
-  <div class="nav-logo">M<span>.</span>Moser</div>
-  <button class="mobile-menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="#hero">_home</a></li>
-    <li><a href="#about">_about</a></li>
-    <li><a href="#projects">_work</a></li>
-    <li><a href="#skills">_stack</a></li>
-    <li><a href="#contact">_contact</a></li>
-  </ul>
+<nav id="navbar" aria-label="Primary">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo" aria-label="Michael Moser, back to top">M<span>.</span>Moser</a>
+    <button class="mobile-menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars" aria-hidden="true"></i></button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#featured">_featured</a></li>
+      <li><a href="#focus">_focus</a></li>
+      <li><a href="#projects">_work</a></li>
+      <li><a href="#about">_about</a></li>
+      <li><a href="#skills">_stack</a></li>
+      <li><a href="#contact">_contact</a></li>
+    </ul>
+  </div>
 </nav>
 
+<main id="main">
+
 <!-- HERO -->
-<section id="hero">
-  <div class="hero-inner">
-    <p class="hero-label">Available for summer 2027</p>
-    <h1 class="hero-name">
-      <span class="glitch" data-text="Michael">Michael</span><br>
-      <span class="glitch" data-text="Moser">Moser</span>
-    </h1>
-    <p class="hero-role">
-      <span class="typed-text" id="typed"></span><span class="cursor-blink"></span>
-    </p>
-    <p class="hero-desc">
-      Computer &amp; Software Engineering student building things that are fast, elegant, and actually work. Based in Toronto — open to wherever the work is interesting.
-    </p>
-    <div class="hero-cta">
-      <a href="#projects" class="btn btn-primary"><i class="fas fa-code"></i> View my work</a>
-      <a href="https://github.com/MichaelMoser25" target="_blank" class="btn btn-outline"><i class="fab fa-github"></i> GitHub</a>
+<section id="hero" aria-label="Introduction">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-status"><span class="pulse-dot" aria-hidden="true"></span>Open to full-time roles<span class="status-extra">&nbsp;· Graduating April 2027</span></p>
+      <h1 class="hero-name"><span class="line">Michael</span><span class="line line-grad">Moser</span></h1>
+      <p class="hero-role"><span>Computer &amp; Software Engineering</span><span class="sep" aria-hidden="true">/</span><span>Toronto</span></p>
+      <p class="hero-desc">
+        I build across <b style="--dc: var(--c-software)">software</b>, <b style="--dc: var(--c-ml)">machine learning</b>, <b style="--dc: var(--c-quant)">quant</b> and <b style="--dc: var(--c-hardware)">hardware</b>: from the control panel for a Hyperloop pod, to a sensor-data classifier, to a full-stack POS and operations platform for flooring businesses.
+      </p>
+      <div class="hero-cta">
+        <a href="#featured" class="btn btn-primary"><i class="fas fa-cash-register" aria-hidden="true"></i> See the POS build</a>
+        <a href="#projects" class="btn btn-outline">All projects</a>
+        <a href="https://github.com/MichaelMoser25" target="_blank" rel="noopener" class="btn-icon" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+        <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" rel="noopener" class="btn-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+        <!-- Add a résumé: drop resume.pdf next to index.html and uncomment.
+        <a href="resume.pdf" target="_blank" rel="noopener" class="btn-icon" aria-label="Résumé"><i class="fas fa-file-lines" aria-hidden="true"></i></a>
+        -->
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-console" id="hero-console">
+        <div class="console-bar" aria-hidden="true">
+          <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+          <span class="console-title">michael@lab: ~/live</span>
+          <span class="console-live"><span class="pulse-dot"></span>live</span>
+        </div>
+        <div class="console-grid">
+          <a class="panel" href="#domain-software" style="--dc: var(--c-software)" aria-label="Software: see focus area">
+            <div class="panel-head" aria-hidden="true"><span class="panel-label">software</span><span class="panel-read" id="sw-read">main</span></div>
+            <ol class="log" id="sw-log" aria-hidden="true"></ol>
+            <span class="panel-go" aria-hidden="true">explore →</span>
+          </a>
+          <a class="panel" href="#domain-ml" style="--dc: var(--c-ml)" aria-label="Machine learning and AI: see focus area">
+            <div class="panel-head" aria-hidden="true"><span class="panel-label">ml &amp; ai</span><span class="panel-read" id="ml-read">ep 00</span></div>
+            <canvas id="ml-canvas" aria-hidden="true"></canvas>
+            <span class="panel-go" aria-hidden="true">explore →</span>
+          </a>
+          <a class="panel" href="#domain-quant" style="--dc: var(--c-quant)" aria-label="Quant and markets: see focus area">
+            <div class="panel-head" aria-hidden="true"><span class="panel-label">quant</span><span class="panel-read" id="q-read">100.00</span></div>
+            <canvas id="q-canvas" aria-hidden="true"></canvas>
+            <span class="panel-go" aria-hidden="true">explore →</span>
+          </a>
+          <a class="panel" href="#domain-hardware" style="--dc: var(--c-hardware)" aria-label="Hardware and embedded: see focus area">
+            <div class="panel-head" aria-hidden="true"><span class="panel-label">hardware</span><span class="panel-read" id="hw-read">CH1 1.000 kHz</span></div>
+            <canvas id="hw-canvas" aria-hidden="true"></canvas>
+            <span class="panel-go" aria-hidden="true">explore →</span>
+          </a>
+        </div>
+        <div class="console-status" aria-hidden="true">
+          <span><span class="ok">●</span> all systems nominal</span>
+          <span>4 domains · 1 engineer</span>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="hero-scroll"><div class="scroll-line"></div>scroll</div>
+  <div class="hero-scroll" aria-hidden="true"><div class="scroll-line"></div>scroll</div>
 </section>
 
 <!-- STATS -->
 <div class="stats-strip">
   <div class="stat-item reveal">
-    <span class="stat-num" data-target="7"><span class="count">0</span><span class="accent">+</span></span>
+    <span class="stat-num" data-target="8"><span class="count">8</span><span class="accent">+</span></span>
     <span class="stat-label">Projects shipped</span>
   </div>
   <div class="stat-item reveal reveal-delay-1">
-    <span class="stat-num" data-target="6"><span class="count">0</span><span class="accent">+</span></span>
+    <span class="stat-num" data-target="6"><span class="count">6</span><span class="accent">+</span></span>
     <span class="stat-label">Languages</span>
   </div>
   <div class="stat-item reveal reveal-delay-2">
-    <span class="stat-num" data-target="4"><span class="count">0</span><span class="accent">+</span></span>
+    <span class="stat-num" data-target="4"><span class="count">4</span><span class="accent">+</span></span>
     <span class="stat-label">Years building</span>
   </div>
   <div class="stat-item reveal reveal-delay-3">
-    <span class="stat-num" data-target="3"><span class="count">0</span><span class="accent">+</span></span>
+    <span class="stat-num" data-target="3"><span class="count">3</span><span class="accent">+</span></span>
     <span class="stat-label">Team projects</span>
   </div>
 </div>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="section-header reveal">
-    <div class="section-tag">About</div>
-    <div class="section-title-wrap">
-      <p class="section-num">01 —</p>
-      <h2 class="section-title">Who I am</h2>
+<!-- FEATURED BUILD -->
+<!--
+  Screenshots live in images/web/pos-*.jpg (1600x923, customer names blurred). To add one, copy an
+  <img class="shot"> and a matching <button class="shot-tab"> (same order); the JS picks them up.
+  Figures below were counted from the flooring-pos repo (Dec 2026): update them as it grows.
+-->
+<section id="featured">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">Featured</div>
+      <div>
+        <p class="section-num">01 —</p>
+        <h2 class="section-title">Featured build</h2>
+      </div>
+    </div>
+    <p class="section-intro reveal">My biggest build so far: a production system for a real flooring business. <strong>First what it does, then what's under the hood.</strong></p>
+
+    <article class="feature">
+      <div class="feature-media reveal" id="pos-gallery">
+        <div class="device">
+          <div class="device-bar">
+            <div class="dot red" aria-hidden="true"></div><div class="dot yellow" aria-hidden="true"></div><div class="dot green" aria-hidden="true"></div>
+            <span class="device-url">Flooring POS</span>
+            <button type="button" class="device-expand" aria-label="View screenshot full size"><i class="fas fa-expand" aria-hidden="true"></i></button>
+          </div>
+          <div class="device-screen">
+            <img class="shot is-active" src="images/web/pos-dashboard.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Flooring POS dashboard: a greeting with live clock, follow-up and install reminders, a data-health score, KPI cards with sparklines, the sales funnel and a 7-day agenda">
+            <img class="shot" src="images/web/pos-plan.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Measure and Quote Studio: an L-shaped living room drawn on a grid with wall dimensions and its 188 sq ft area, room presets and snapping options, and a quote panel with subtotal, discount, 13% tax and total">
+            <img class="shot" src="images/web/pos-quotes.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Install quotes screen: Measure and Quote Studio header with open pipeline, weighted forecast and win-rate KPIs, smart buckets like follow-ups due and gone quiet, and a six-stage conversion funnel">
+            <img class="shot" src="images/web/pos-builder.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Automation builder canvas: a customer-added trigger, a notify-the-team action, a one-day wait and an if/else branch that emails approvers, beside a block library and an overview of the permissions it runs with">
+            <img class="shot" src="images/web/pos-automations.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Automations screen: active workflows with their trigger and action steps, run status and counts, a 14-day runs chart, and recipe cards such as a morning low-stock digest">
+            <img class="shot" src="images/web/pos-create.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Create launcher with ten numbered shortcuts: install quote, invoice, sales quote, customer, stock transfer, purchase order, product, supplier, contractor and employee">
+          </div>
+        </div>
+        <div class="shot-tabs" role="group" aria-label="Choose a screen">
+          <button type="button" class="shot-tab" aria-pressed="true" data-caption="The home screen: what needs attention today, KPI cards with trend sparklines, a data-health score that flags records to tidy up, the sales funnel and a 7-day agenda."><i class="fas fa-gauge-high" aria-hidden="true"></i>Dashboard</button>
+          <button type="button" class="shot-tab" aria-pressed="false" data-caption="The Measure &amp; Quote Studio: draw rooms from presets or freehand with grid and wall snapping, across multiple levels. Square footage, warnings and each option's total with tax update live as you draw."><i class="fas fa-draw-polygon" aria-hidden="true"></i>Room plan</button>
+          <button type="button" class="shot-tab" aria-pressed="false" data-caption="Install quotes on a pipeline board and a six-stage funnel, with conversion at every step, time to sign, and a revenue forecast weighted by each quote's odds of signing."><i class="fas fa-file-signature" aria-hidden="true"></i>Pipeline</button>
+          <button type="button" class="shot-tab" aria-pressed="false" data-caption="Building a workflow: a trigger, then actions, waits and if/else branches on a canvas, with {{variables}} in messages, undo and redo, a dry-run test mode, and the permissions it runs with shown up front."><i class="fas fa-diagram-project" aria-hidden="true"></i>Flow builder</button>
+          <button type="button" class="shot-tab" aria-pressed="false" data-caption="Every automation at a glance: on/off switches, run counts and the last outcome, a 14-day runs chart, and ready-made recipes for a flooring store."><i class="fas fa-bolt" aria-hidden="true"></i>Automations</button>
+          <button type="button" class="shot-tab" aria-pressed="false" data-caption="One launcher for every record type, each with a numbered shortcut, so staff can start a quote, invoice or purchase order in a couple of keystrokes."><i class="fas fa-plus" aria-hidden="true"></i>Create</button>
+        </div>
+        <p class="shot-caption" id="shot-caption" aria-live="off">The home screen: what needs attention today, KPI cards with trend sparklines, a data-health score that flags records to tidy up, the sales funnel and a 7-day agenda.</p>
+      </div>
+
+      <div class="feature-info reveal reveal-delay-1">
+        <p class="feature-eyebrow"><span class="dbadge" style="--dc: var(--c-software)">Software</span>Flagship · Full-stack · In production</p>
+        <h3 class="feature-title">Flooring POS</h3>
+        <p class="feature-sub">Multi-tenant platform for flooring retailers &amp; installers</p>
+        <p class="feature-desc">Runs a flooring business end to end, from measuring the rooms to the finished install: quoting, sales, inventory, purchasing, contractors and reporting across multiple locations. I built it over five months working directly with the business owner, and it's live in production in English and French.</p>
+        <ul class="feature-stats" aria-label="By the numbers">
+          <li><b>117k</b><span>lines of TypeScript</span></li>
+          <li><b>96</b><span>database models</span></li>
+          <li><b>579</b><span>automated tests</span></li>
+          <li><b>89</b><span>screens</span></li>
+        </ul>
+        <ul class="feature-points">
+          <li><i class="fas fa-ruler-combined" aria-hidden="true"></i><span><b>Measure &amp; Quote Studio.</b> Draw the rooms, compare Good / Better / Best, and send a link the customer signs from their phone.</span></li>
+          <li><i class="fas fa-cash-register" aria-hidden="true"></i><span><b>Sales &amp; stock.</b> Invoices, orders, credit notes, payments and commissions, tied to FIFO-costed inventory and purchase orders across locations.</span></li>
+          <li><i class="fas fa-diagram-project" aria-hidden="true"></i><span><b>No-code automations.</b> Drag-and-drop workflows with delays, branches, emails, Slack posts and webhooks, every run logged.</span></li>
+          <li><i class="fas fa-chart-line" aria-hidden="true"></i><span><b>Insight.</b> A six-stage quote funnel with a weighted forecast, end-of-day and receivables reports, and a dashboard data-health score.</span></li>
+        </ul>
+        <ul class="project-tech" aria-label="Tech">
+          <li>Next.js 16</li><li>React 19</li><li>TypeScript</li><li>PostgreSQL</li><li>Prisma</li><li>Tailwind CSS</li><li>Vercel</li>
+        </ul>
+        <div class="project-links">
+          <!-- Only if the repo is public: <a href="https://github.com/MichaelMoser25/flooring-pos" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a> -->
+        </div>
+      </div>
+    </article>
+
+    <div class="eng">
+      <div class="eng-head reveal">
+        <p class="eng-label">// under the hood</p>
+        <h3 class="eng-title">The engineering behind it</h3>
+      </div>
+      <div class="eng-grid">
+        <article class="eng-card reveal">
+          <span class="eng-icon"><i class="fas fa-draw-polygon" aria-hidden="true"></i></span>
+          <h4>A geometry engine for estimating</h4>
+          <p>Rooms are polygons measured with exact plane geometry. Carpet is sliced into roll-width drops by an exact scanline pass, then packed onto the roll by a deterministic first-fit shelf packer, so a quote buys real roll length, not just square footage. The same pure-TypeScript engine runs live in the browser and again on the server.</p>
+          <div class="eng-foot"><code>lib/measure/</code><ul aria-label="Topics"><li>geometry</li><li>bin packing</li></ul></div>
+        </article>
+        <article class="eng-card reveal reveal-delay-1">
+          <span class="eng-icon"><i class="fas fa-coins" aria-hidden="true"></i></span>
+          <h4>Money that's right to the cent</h4>
+          <p>Every customer-facing amount is worked in integer cents with explicit rounding, switching to BigInt before precision could slip, so the browser and server always agree. Discounts spread across taxable lines in proportion, so tax is charged on what the customer actually pays.</p>
+          <div class="eng-foot"><code>lib/measure/pricing.ts</code><ul aria-label="Topics"><li>fixed-point</li><li>tax</li></ul></div>
+        </article>
+        <article class="eng-card reveal reveal-delay-2">
+          <span class="eng-icon"><i class="fas fa-gears" aria-hidden="true"></i></span>
+          <h4>A durable workflow engine</h4>
+          <p>Automation runs are a state machine: queued, running, waiting, done. A worker claims a run with a single conditional UPDATE plus a lease, so a cron tick and a web request can never both execute it. Delays resume by step ID, and schedules hold their wall-clock time across daylight-saving changes.</p>
+          <div class="eng-foot"><code>lib/automations/</code><ul aria-label="Topics"><li>concurrency</li><li>scheduling</li></ul></div>
+        </article>
+        <article class="eng-card reveal">
+          <span class="eng-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+          <h4>Security at every boundary</h4>
+          <p>Permissions and per-location access are checked on the server for every action. OAuth tokens are AES-256-GCM encrypted at rest; customer signing links are 256-bit tokens stored only as SHA-256 hashes and rate-limited; webhook URLs are screened against private networks (SSRF).</p>
+          <div class="eng-foot"><code>lib/quotes/public.ts</code><ul aria-label="Topics"><li>RBAC</li><li>encryption</li><li>SSRF</li></ul></div>
+        </article>
+        <article class="eng-card reveal reveal-delay-1">
+          <span class="eng-icon"><i class="fas fa-boxes-stacked" aria-hidden="true"></i></span>
+          <h4>Inventory as a ledger</h4>
+          <p>FIFO batch costing, stock reservations per invoice line that true up on every edit, and oversold stock tracked rather than blocking a sale. Locations bill each other through a fee matrix, Postgres triggers record point-in-time stock history, and bulk Excel imports can be undone as a unit.</p>
+          <div class="eng-foot"><code>lib/transactions/stock.ts</code><ul aria-label="Topics"><li>FIFO</li><li>Postgres triggers</li></ul></div>
+        </article>
+        <article class="eng-card reveal reveal-delay-2">
+          <span class="eng-icon"><i class="fas fa-vial" aria-hidden="true"></i></span>
+          <h4>Tested against a real database</h4>
+          <p>579 tests run on a throwaway embedded Postgres instead of mocks, so transactions, partial unique indexes and races between concurrent requests are really exercised. Node import conditions swap in fakes for sessions, file storage and caching.</p>
+          <div class="eng-foot"><code>tests/</code><ul aria-label="Topics"><li>integration tests</li><li>node:test</li></ul></div>
+        </article>
+      </div>
+      <div class="eng-more reveal">
+        <p class="eng-label">// also in it</p>
+        <ul aria-label="Integrations and features">
+          <li>QuickBooks Online (OAuth 2.0)</li><li>Slack digests</li><li>Transactional email</li><li>PDF quotes &amp; POs</li><li>Code128 barcode labels</li><li>Excel import / export</li><li>Address autocomplete</li><li>English / French</li><li>File uploads</li>
+        </ul>
+      </div>
     </div>
   </div>
-  <div class="about-grid">
-    <div class="about-text reveal">
-      <p>I'm a Computer/Software Engineering undergraduate with a genuine interest in how systems fit together — from the database all the way up to the UI. I care about building things that are well-structured and work reliably.</p>
-      <p>I have a background building GUIs, web apps, automation tools, and full-stack projects across Python, C++, Java, and JavaScript. I also follow markets closely and have an interest in where quantitative thinking meets software.</p>
-      <p>Outside of coding, I'm into trading, staying active, and occasionally breaking things to understand how they work. I pick things up fast and don't need to be told twice.</p>
-      <div class="hero-cta" style="margin-top:1.8rem">
-        <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" class="btn btn-outline" style="font-size:0.72rem">
-          <i class="fab fa-linkedin"></i> LinkedIn
-        </a>
-        <a href="mailto:mmoser@bell.net" class="btn btn-outline" style="font-size:0.72rem">
-          <i class="fas fa-envelope"></i> mmoser@bell.net
-        </a>
+</section>
+
+<!-- LIGHTBOX for the featured screenshots -->
+<dialog class="lightbox" id="pos-lightbox" aria-label="Flooring POS screenshot">
+  <div class="lightbox-bar">
+    <span class="lightbox-title"></span>
+    <button type="button" class="lightbox-btn" data-lb="prev" aria-label="Previous screenshot"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+    <button type="button" class="lightbox-btn" data-lb="next" aria-label="Next screenshot"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+    <button type="button" class="lightbox-btn" data-lb="close" aria-label="Close" autofocus><i class="fas fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <img alt="" width="1600" height="923">
+</dialog>
+
+<!-- FOCUS AREAS -->
+<section id="focus">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">Focus</div>
+      <div>
+        <p class="section-num">02 —</p>
+        <h2 class="section-title">What I work on</h2>
       </div>
     </div>
-    <div class="terminal reveal reveal-delay-2">
-      <div class="terminal-bar">
-        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
-        <span class="terminal-title">michael@portfolio ~ </span>
-      </div>
-      <div class="terminal-body">
-        <div><span class="prompt">❯ </span><span class="cmd">cat info.json</span></div>
-        <div class="out">{</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"name"</span>: <span class="val">"Michael Moser"</span>,</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"location"</span>: <span class="val">"Toronto, ON"</span>,</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"program"</span>: <span class="val">"Software Engineering"</span>,</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"grad"</span>: <span class="val">"Spring 2028"</span>,</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"email"</span>: <span class="val">"mmoser@bell.net"</span>,</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"interests"</span>: [</div>
-        <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"systems design"</span>,</div>
-        <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"capital markets"</span>,</div>
-        <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"full-stack"</span></div>
-        <div class="out">&nbsp;&nbsp;],</div>
-        <div class="out">&nbsp;&nbsp;<span class="key">"open_to_work"</span>: <span class="val" style="color:var(--green)">true</span></div>
-        <div class="out">}</div>
-        <br>
-        <div><span class="prompt">❯ </span><span class="cmd" id="terminal-cmd"></span><span class="cursor-blink"></span></div>
-      </div>
+    <p class="section-intro reveal">Most people pick one lane. I'm more interested in the intersections: <strong>the model that needs a real data pipeline, the trading idea that needs solid software behind it, the hardware that needs an interface people can actually use.</strong></p>
+
+    <div class="domain-grid">
+
+      <article class="domain-card reveal" id="domain-software" data-domain="software" style="--dc: var(--c-software)">
+        <div class="domain-viz"><svg class="viz viz-sw" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<rect class="seg k" style="--i:0" x="14" y="14" width="30" height="6" rx="3"/>
+<rect class="seg i" style="--i:1" x="50" y="14" width="54" height="6" rx="3"/>
+<rect class="seg p" style="--i:2" x="110" y="14" width="14" height="6" rx="3"/>
+<rect class="seg k" style="--i:3" x="30" y="28" width="26" height="6" rx="3"/>
+<rect class="seg i" style="--i:4" x="62" y="28" width="70" height="6" rx="3"/>
+<rect class="seg s" style="--i:5" x="138" y="28" width="34" height="6" rx="3"/>
+<rect class="seg i" style="--i:6" x="30" y="42" width="40" height="6" rx="3"/>
+<rect class="seg p" style="--i:7" x="76" y="42" width="10" height="6" rx="3"/>
+<rect class="seg f" style="--i:8" x="92" y="42" width="58" height="6" rx="3"/>
+<rect class="seg k" style="--i:9" x="46" y="56" width="30" height="6" rx="3"/>
+<rect class="seg i" style="--i:10" x="82" y="56" width="46" height="6" rx="3"/>
+<rect class="seg f" style="--i:11" x="46" y="70" width="64" height="6" rx="3"/>
+<rect class="seg p" style="--i:12" x="116" y="70" width="10" height="6" rx="3"/>
+<rect class="seg s" style="--i:13" x="132" y="70" width="28" height="6" rx="3"/>
+<rect class="seg k" style="--i:14" x="30" y="84" width="36" height="6" rx="3"/>
+<rect class="seg i" style="--i:15" x="72" y="84" width="50" height="6" rx="3"/>
+<rect class="seg p" style="--i:16" x="14" y="98" width="12" height="6" rx="3"/>
+<rect class="caret" x="32" y="96" width="2" height="10"/>
+<path class="stroke draw" style="--i:0" pathLength="1" d="M192 19 a3 3 0 0 1 3 -3 h30 a3 3 0 0 1 3 3 v14 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 z"/>
+<rect class="box-fill" x="199" y="24" width="14" height="4" rx="2"/>
+<path class="stroke draw" style="--i:3" pathLength="1" d="M192 53 a3 3 0 0 1 3 -3 h30 a3 3 0 0 1 3 3 v14 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 z"/>
+<rect class="box-fill" x="199" y="58" width="18" height="4" rx="2"/>
+<path class="stroke draw" style="--i:6" pathLength="1" d="M192 87 a3 3 0 0 1 3 -3 h30 a3 3 0 0 1 3 3 v14 a3 3 0 0 1 -3 3 h-30 a3 3 0 0 1 -3 -3 z"/>
+<rect class="box-fill" x="199" y="92" width="22" height="4" rx="2"/>
+<path class="faint draw" style="--i:4" pathLength="1" d="M210 36 V50 M210 70 V84"/>
+<path class="pulse" style="--i:0" pathLength="1" d="M210 36 V50 M210 70 V84"/>
+</svg></div>
+        <div class="domain-body">
+          <p class="domain-index"><i class="fas fa-code" aria-hidden="true"></i> 01 / software</p>
+          <h3 class="domain-title">Software Systems</h3>
+          <p class="domain-desc">Full-stack web apps, desktop GUIs and automation tools, plus the databases and APIs that hold them together. Most of my shipped work lives here.</p>
+          <ul class="domain-focus" aria-label="Focus">
+            <li>Full-stack web</li><li>Desktop GUIs</li><li>Databases &amp; APIs</li><li>Automation</li>
+          </ul>
+          <div class="domain-foot"></div>
+        </div>
+      </article>
+
+      <article class="domain-card reveal reveal-delay-1" id="domain-ml" data-domain="ml" style="--dc: var(--c-ml)">
+        <div class="domain-viz"><svg class="viz viz-ml" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<path class="faint draw" style="--i:0" pathLength="1" d="M28 30 L90 18"/>
+<path class="faint draw" style="--i:1" pathLength="1" d="M28 30 L90 46"/>
+<path class="faint draw" style="--i:2" pathLength="1" d="M28 30 L90 74"/>
+<path class="faint draw" style="--i:3" pathLength="1" d="M28 30 L90 102"/>
+<path class="faint draw" style="--i:4" pathLength="1" d="M28 60 L90 18"/>
+<path class="faint draw" style="--i:5" pathLength="1" d="M28 60 L90 46"/>
+<path class="faint draw" style="--i:6" pathLength="1" d="M28 60 L90 74"/>
+<path class="faint draw" style="--i:7" pathLength="1" d="M28 60 L90 102"/>
+<path class="faint draw" style="--i:8" pathLength="1" d="M28 90 L90 18"/>
+<path class="faint draw" style="--i:9" pathLength="1" d="M28 90 L90 46"/>
+<path class="faint draw" style="--i:10" pathLength="1" d="M28 90 L90 74"/>
+<path class="faint draw" style="--i:11" pathLength="1" d="M28 90 L90 102"/>
+<path class="faint draw" style="--i:12" pathLength="1" d="M90 18 L152 30"/>
+<path class="faint draw" style="--i:13" pathLength="1" d="M90 18 L152 60"/>
+<path class="faint draw" style="--i:14" pathLength="1" d="M90 18 L152 90"/>
+<path class="faint draw" style="--i:15" pathLength="1" d="M90 46 L152 30"/>
+<path class="faint draw" style="--i:16" pathLength="1" d="M90 46 L152 60"/>
+<path class="faint draw" style="--i:17" pathLength="1" d="M90 46 L152 90"/>
+<path class="faint draw" style="--i:18" pathLength="1" d="M90 74 L152 30"/>
+<path class="faint draw" style="--i:19" pathLength="1" d="M90 74 L152 60"/>
+<path class="faint draw" style="--i:20" pathLength="1" d="M90 74 L152 90"/>
+<path class="faint draw" style="--i:21" pathLength="1" d="M90 102 L152 30"/>
+<path class="faint draw" style="--i:22" pathLength="1" d="M90 102 L152 60"/>
+<path class="faint draw" style="--i:23" pathLength="1" d="M90 102 L152 90"/>
+<path class="faint draw" style="--i:24" pathLength="1" d="M152 30 L212 60"/>
+<path class="faint draw" style="--i:25" pathLength="1" d="M152 60 L212 60"/>
+<path class="faint draw" style="--i:26" pathLength="1" d="M152 90 L212 60"/>
+<path class="pulse" style="--i:0" pathLength="1" d="M28 30 L90 46 L152 60 L212 60"/>
+<path class="pulse" style="--i:1" pathLength="1" d="M28 90 L90 102 L152 90 L212 60"/>
+<path class="pulse" style="--i:2" pathLength="1" d="M28 60 L90 18 L152 30 L212 60"/>
+<path class="pulse" style="--i:3" pathLength="1" d="M28 60 L90 74 L152 60 L212 60"/>
+<circle class="node" style="--i:0" cx="28" cy="30" r="4.5"/>
+<circle class="node" style="--i:1" cx="28" cy="60" r="4.5"/>
+<circle class="node" style="--i:2" cx="28" cy="90" r="4.5"/>
+<circle class="node" style="--i:3" cx="90" cy="18" r="4.5"/>
+<circle class="node" style="--i:4" cx="90" cy="46" r="4.5"/>
+<circle class="node" style="--i:5" cx="90" cy="74" r="4.5"/>
+<circle class="node" style="--i:6" cx="90" cy="102" r="4.5"/>
+<circle class="node" style="--i:7" cx="152" cy="30" r="4.5"/>
+<circle class="node" style="--i:8" cx="152" cy="60" r="4.5"/>
+<circle class="node" style="--i:9" cx="152" cy="90" r="4.5"/>
+<circle class="node out" style="--i:10" cx="212" cy="60" r="6"/>
+</svg></div>
+        <div class="domain-body">
+          <p class="domain-index"><i class="fas fa-brain" aria-hidden="true"></i> 02 / ml &amp; ai</p>
+          <h3 class="domain-title">Machine Learning &amp; AI</h3>
+          <p class="domain-desc">Turning raw, noisy data into decisions: extracting features from sensor signals, training classifiers and evaluating them honestly. Increasingly focused on applied AI and LLM-powered tools.</p>
+          <ul class="domain-focus" aria-label="Focus">
+            <li>Signal processing</li><li>Classification</li><li>Model evaluation</li><li>Applied AI</li>
+          </ul>
+          <div class="domain-foot"></div>
+        </div>
+      </article>
+
+      <article class="domain-card reveal" id="domain-quant" data-domain="quant" style="--dc: var(--c-quant)">
+        <div class="domain-viz"><svg class="viz viz-q" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<path class="grid" d="M8 30 H232"/>
+<path class="grid" d="M8 60 H232"/>
+<path class="grid" d="M8 90 H232"/>
+<g class="candle up" style="--i:0"><path class="wick" d="M20 76 V96"/><rect class="body" x="16" y="80" width="8" height="10" rx="1"/></g>
+<g class="candle down" style="--i:1"><path class="wick" d="M38 74 V90"/><rect class="body" x="34" y="80" width="8" height="5" rx="1"/></g>
+<g class="candle up" style="--i:2"><path class="wick" d="M56 68 V88"/><rect class="body" x="52" y="72" width="8" height="13" rx="1"/></g>
+<g class="candle up" style="--i:3"><path class="wick" d="M74 60 V76"/><rect class="body" x="70" y="66" width="8" height="6" rx="1"/></g>
+<g class="candle down" style="--i:4"><path class="wick" d="M92 62 V79"/><rect class="body" x="88" y="66" width="8" height="8" rx="1"/></g>
+<g class="candle up" style="--i:5"><path class="wick" d="M110 58 V77"/><rect class="body" x="106" y="62" width="8" height="12" rx="1"/></g>
+<g class="candle up" style="--i:6"><path class="wick" d="M128 48 V66"/><rect class="body" x="124" y="54" width="8" height="8" rx="1"/></g>
+<g class="candle down" style="--i:7"><path class="wick" d="M146 50 V64"/><rect class="body" x="142" y="54" width="8" height="6" rx="1"/></g>
+<g class="candle up" style="--i:8"><path class="wick" d="M164 42 V63"/><rect class="body" x="160" y="46" width="8" height="14" rx="1"/></g>
+<g class="candle down" style="--i:9"><path class="wick" d="M182 40 V56"/><rect class="body" x="178" y="46" width="8" height="5" rx="1"/></g>
+<g class="candle up" style="--i:10"><path class="wick" d="M200 32 V54"/><rect class="body" x="196" y="38" width="8" height="13" rx="1"/></g>
+<g class="candle up" style="--i:11"><path class="wick" d="M218 22 V42"/><rect class="body" x="214" y="28" width="8" height="10" rx="1"/></g>
+<path class="ma draw" style="--i:6" pathLength="1" d="M20 80.0 L38 82.5 L56 79.0 L74 74.3 L92 70.7 L110 67.3 L128 63.3 L146 58.7 L164 53.3 L182 52.3 L200 45.0 L218 39.0"/>
+<path class="pulse" style="--i:0" pathLength="1" d="M20 80.0 L38 82.5 L56 79.0 L74 74.3 L92 70.7 L110 67.3 L128 63.3 L146 58.7 L164 53.3 L182 52.3 L200 45.0 L218 39.0"/>
+<circle class="last" cx="218" cy="39.0" r="3"/>
+</svg></div>
+        <div class="domain-body">
+          <p class="domain-index"><i class="fas fa-chart-line" aria-hidden="true"></i> 03 / quant</p>
+          <h3 class="domain-title">Quant &amp; Markets</h3>
+          <p class="domain-desc">I follow markets closely and I'm drawn to where quantitative thinking meets software: market data, systematic ideas, and the tooling needed to test them properly.</p>
+          <ul class="domain-focus" aria-label="Focus">
+            <li>Capital markets</li><li>Technical analysis</li><li>Quant development</li>
+          </ul>
+          <div class="domain-foot"></div>
+        </div>
+      </article>
+
+      <article class="domain-card reveal reveal-delay-1" id="domain-hardware" data-domain="hardware" style="--dc: var(--c-hardware)">
+        <div class="domain-viz"><svg class="viz viz-hw" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<g class="clock"><path class="stroke draw" style="--i:0" pathLength="1" d="M-40 30 H-20 V12 H0 V30 H20 V12 H40 V30 H60 V12 H80 V30 H100 V12 H120 V30 H140 V12 H160 V30 H180 V12 H200 V30 H220 V12 H240 V30 H260 V12 H280 V30"/></g>
+<path class="faint-strong draw" style="--i:4" pathLength="1" d="M8 54 H48 L52 42 H92 L96 54 H116 L120 42 H176 L180 54 H232"/>
+<path class="faint-strong draw" style="--i:4" pathLength="1" d="M8 42 H48 L52 54 H92 L96 42 H116 L120 54 H176 L180 42 H232"/>
+<rect class="chip" x="96" y="70" width="48" height="40" rx="3"/>
+<circle class="chip-notch" cx="104" cy="78" r="2"/>
+<path class="stroke trace draw" style="--i:6" pathLength="1" d="M96 80 H64 L54 70 H28"/>
+<path class="stroke trace draw" style="--i:8" pathLength="1" d="M96 90 H24"/>
+<path class="stroke trace draw" style="--i:10" pathLength="1" d="M96 100 H64 L54 110 H28"/>
+<path class="stroke trace draw" style="--i:12" pathLength="1" d="M144 80 H176 L186 70 H212"/>
+<path class="stroke trace draw" style="--i:14" pathLength="1" d="M144 90 H216"/>
+<path class="stroke trace draw" style="--i:16" pathLength="1" d="M144 100 H176 L186 110 H212"/>
+<path class="pulse" style="--i:0" pathLength="1" d="M96 90 H24"/>
+<path class="pulse" style="--i:1" pathLength="1" d="M144 80 H176 L186 70 H212"/>
+<path class="pulse" style="--i:2" pathLength="1" d="M144 100 H176 L186 110 H212"/>
+<circle class="via" cx="24" cy="70" r="3.2"/>
+<circle class="via" cx="20" cy="90" r="3.2"/>
+<circle class="via" cx="24" cy="110" r="3.2"/>
+<circle class="via" cx="216" cy="70" r="3.2"/>
+<circle class="via" cx="220" cy="90" r="3.2"/>
+<circle class="via" cx="216" cy="110" r="3.2"/>
+</svg></div>
+        <div class="domain-body">
+          <p class="domain-index"><i class="fas fa-microchip" aria-hidden="true"></i> 04 / hardware</p>
+          <h3 class="domain-title">Hardware &amp; Embedded</h3>
+          <p class="domain-desc">Computer engineering means caring about what sits underneath the software. I've built the operator interface for a Hyperloop pod, and I'm interested in embedded systems and the hardware/software boundary.</p>
+          <ul class="domain-focus" aria-label="Focus">
+            <li>HW/SW interfaces</li><li>Control panels</li><li>Embedded systems</li>
+          </ul>
+          <div class="domain-foot"></div>
+        </div>
+      </article>
+
     </div>
   </div>
 </section>
 
 <!-- PROJECTS -->
-<section id="projects" style="background: var(--bg2);">
-  <div class="section-header reveal">
-    <div class="section-tag">Work</div>
-    <div class="section-title-wrap">
-      <p class="section-num">02 —</p>
-      <h2 class="section-title">Selected projects</h2>
+<section id="projects" class="section-alt">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">Work</div>
+      <div>
+        <p class="section-num">03 —</p>
+        <h2 class="section-title">Selected projects</h2>
+      </div>
     </div>
-  </div>
-  <div class="project-filters reveal">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="software">Software</button>
-    <button class="filter-btn" data-filter="web">Web</button>
-    <button class="filter-btn" data-filter="automation">Automation</button>
-  </div>
-  <div class="project-grid">
 
-    <div class="project-card reveal" data-category="software">
-      <div class="project-img-wrap">
-        <img src="images/project-one.jpeg" alt="Hyperloop GUI">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>Python</span><span>Qt</span><span>GUI</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="https://michaelmoser25.github.io/Hyperloop-GUI/" class="proj-link primary" target="_blank">Live</a>
-            <a href="https://github.com/MichaelMoser25/Hyperloop-GUI" class="proj-link secondary" target="_blank">Source</a>
+    <div class="project-toolbar reveal">
+      <div class="project-filters" role="group" aria-label="Filter projects by area">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All <span class="count"></span></button>
+        <button type="button" class="filter-btn" data-filter="software" aria-pressed="false" style="--dc: var(--c-software)"><span class="dot"></span>Software <span class="count"></span></button>
+        <button type="button" class="filter-btn" data-filter="ml" aria-pressed="false" style="--dc: var(--c-ml)"><span class="dot"></span>ML &amp; AI <span class="count"></span></button>
+        <button type="button" class="filter-btn" data-filter="quant" aria-pressed="false" style="--dc: var(--c-quant)"><span class="dot"></span>Quant <span class="count"></span></button>
+        <button type="button" class="filter-btn" data-filter="hardware" aria-pressed="false" style="--dc: var(--c-hardware)"><span class="dot"></span>Hardware <span class="count"></span></button>
+      </div>
+      <p class="project-status" id="project-status" aria-live="polite"></p>
+    </div>
+
+    <!--
+      ADDING A PROJECT
+      Copy any <article class="project-card"> block below. Set data-domains to one or more of:
+        software  ml  quant  hardware      (space-separated, e.g. data-domains="ml quant")
+      Domain badges, numbering, filter counts and the "View N projects" buttons on the focus
+      cards all update automatically. A filter with zero projects stays hidden until you add one.
+    -->
+    <div class="project-grid">
+
+      <article class="project-card reveal" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/pos-dashboard.jpg" width="1600" height="923" loading="lazy" decoding="async" alt="Flooring POS dashboard with KPI cards, sales funnel and a 7-day agenda">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 01</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Flooring POS</h3>
+          <p class="project-desc">Multi-tenant platform running a flooring business in production: a geometry-based measure-and-quote studio with e-signatures, FIFO-costed inventory across locations, a durable automation engine, and QuickBooks and Slack integrations. 117k lines of TypeScript, 579 tests.</p>
+          <ul class="project-tech" aria-label="Tech"><li>Next.js</li><li>TypeScript</li><li>PostgreSQL</li><li>Prisma</li></ul>
+          <div class="project-links">
+            <a href="#featured" class="proj-link primary"><i class="fas fa-arrow-up" aria-hidden="true"></i> Walkthrough</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 01</p>
-        <h3 class="project-name">Queen's Hyperloop GUI</h3>
-        <p class="project-desc">Control panel GUI for Queen's Hyperloop team. Built collaboratively over four months with weekly stakeholder check-ins using Python and Qt.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal reveal-delay-1" data-category="software">
-      <div class="project-img-wrap">
-        <img src="images/project-seven.jpeg" alt="Notes App">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>Python</span><span>Flask</span><span>SQL</span><span>JS</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="http://67.217.246.118" class="proj-link primary" target="_blank">Live</a>
-            <a href="https://github.com/MichaelMoser25/NotesApp" class="proj-link secondary" target="_blank">Source</a>
+      <article class="project-card reveal" data-domains="software hardware">
+        <div class="project-img-wrap">
+          <img src="images/web/project-one.jpg" width="1200" height="692" loading="lazy" decoding="async" alt="Queen's Hyperloop control GUI with dashboard, pod system, alerts and inputs panels">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 02</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Queen's Hyperloop Control GUI</h3>
+          <p class="project-desc">Operator control panel for the Queen's Hyperloop Design Team's pod, with dashboard, pod-system status, alerts and operator inputs. Built collaboratively over four months with weekly stakeholder check-ins.</p>
+          <ul class="project-tech" aria-label="Tech"><li>Python</li><li>Qt</li><li>GUI</li></ul>
+          <div class="project-links">
+            <a href="https://michaelmoser25.github.io/Hyperloop-GUI/" class="proj-link primary" target="_blank" rel="noopener">Live <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a href="https://github.com/MichaelMoser25/Hyperloop-GUI" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 02</p>
-        <h3 class="project-name">Notes App</h3>
-        <p class="project-desc">Full-stack notes application with authentication, secure database storage, and per-user access control. Deployed on a live server.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal reveal-delay-2" data-category="software">
-      <div class="project-img-wrap">
-        <img src="images/project-six.jpeg" alt="Restaurant Reservation">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>C++</span><span>Qt</span><span>GUI</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="https://github.com/MichaelMoser25/TableReservation" class="proj-link secondary" target="_blank">Source</a>
+      <article class="project-card reveal reveal-delay-1" data-domains="ml software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-two.jpg" width="1200" height="707" loading="lazy" decoding="async" alt="Walking or Jumping classifier app with CSV upload, live data stream, confusion matrix and ROC curve controls">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 03</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Walk / Jump Activity Classifier</h3>
+          <p class="project-desc">Classifies walking vs. jumping from phone accelerometer data using frequency analysis. Takes a CSV upload or live-streamed sensor data, and reports model performance with a confusion matrix and ROC curve.</p>
+          <ul class="project-tech" aria-label="Tech"><li>Python</li><li>Signal Processing</li><li>Classification</li><li>Sensor Data</li></ul>
+          <div class="project-links">
+            <a href="https://github.com/MichaelMoser25/292-Walk-Run-App" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 03</p>
-        <h3 class="project-name">Table Reservation App</h3>
-        <p class="project-desc">Restaurant reservation system with user and manager roles, full login/signup flow, and Qt-based desktop UI built in C++.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal" data-category="web">
-      <div class="project-img-wrap">
-        <img src="images/project-four.jpeg" alt="Website Builder">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>HTML</span><span>CSS</span><span>JavaScript</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="https://michaelmoser25.github.io/WebsiteBuilder/" class="proj-link primary" target="_blank">Live</a>
-            <a href="https://github.com/MichaelMoser25/WebsiteBuilder" class="proj-link secondary" target="_blank">Source</a>
+      <article class="project-card reveal reveal-delay-2" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-five.jpg" width="1200" height="797" loading="lazy" decoding="async" alt="Automation bot desktop dashboard with checkout analytics chart and recent checkouts list">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 04</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Retail Automation Bot GUI</h3>
+          <p class="project-desc">Desktop GUI for a commercial retail purchase automation bot, including a checkout analytics dashboard. Built in a team environment with real client deliverables.</p>
+          <ul class="project-tech" aria-label="Tech"><li>Python</li><li>Qt</li><li>Automation</li></ul>
+          <div class="project-links">
+            <span class="proj-link private"><i class="fas fa-lock" aria-hidden="true"></i> Private / client work</span>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 04</p>
-        <h3 class="project-name">Drag &amp; Drop Website Builder</h3>
-        <p class="project-desc">Visual site builder where users drag and drop blocks to compose a layout — then export the generated code.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal reveal-delay-1" data-category="software">
-      <div class="project-img-wrap">
-        <img src="images/project-two.jpeg" alt="Walk Run App">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>Python</span><span>Signal Processing</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="https://github.com/MichaelMoser25/292-Walk-Run-App" class="proj-link secondary" target="_blank">Source</a>
+      <article class="project-card reveal" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-seven.jpg" width="1200" height="691" loading="lazy" decoding="async" alt="Notes App showing a signed-in user's saved notes">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 05</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Notes App</h3>
+          <p class="project-desc">Full-stack notes application with authentication, secure database storage and per-user access control. Deployed on a live server.</p>
+          <ul class="project-tech" aria-label="Tech"><li>Python</li><li>Flask</li><li>SQL</li><li>JavaScript</li></ul>
+          <div class="project-links">
+            <a href="http://67.217.246.118" class="proj-link primary" target="_blank" rel="noopener">Live <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a href="https://github.com/MichaelMoser25/NotesApp" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 05</p>
-        <h3 class="project-name">Walk / Run Classifier</h3>
-        <p class="project-desc">Mobile app using phone accelerometer data and frequency analysis to classify walking vs. running in real time.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal reveal-delay-2" data-category="automation">
-      <div class="project-img-wrap">
-        <img src="images/project-five.jpeg" alt="Automation Bot">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>Python</span><span>Qt</span><span>Automation</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="#" class="proj-link secondary">Private</a>
+      <article class="project-card reveal reveal-delay-1" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-six.jpg" width="1200" height="833" loading="lazy" decoding="async" alt="Restaurant table reservation desktop app with a table floor plan and booking form">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 06</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Table Reservation App</h3>
+          <p class="project-desc">Restaurant reservation system with user and manager roles, a full login/signup flow and a Qt desktop UI built in C++.</p>
+          <ul class="project-tech" aria-label="Tech"><li>C++</li><li>Qt</li><li>GUI</li></ul>
+          <div class="project-links">
+            <a href="https://github.com/MichaelMoser25/TableReservation" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 06</p>
-        <h3 class="project-name">Retail Automation Bot GUI</h3>
-        <p class="project-desc">GUI frontend for a commercial retail purchase automation bot. Built in a team environment with real client deliverables.</p>
-      </div>
-    </div>
+      </article>
 
-    <div class="project-card reveal" data-category="web">
-      <div class="project-img-wrap">
-        <img src="images/project-three.jpeg" alt="Frontend">
-        <div class="project-img-overlay">
-          <div class="project-tech-tags">
-            <span>React</span><span>HTML</span><span>CSS</span>
-          </div>
-          <div class="project-overlay-links">
-            <a href="#" class="proj-link secondary">Private</a>
+      <article class="project-card reveal reveal-delay-2" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-four.jpg" width="1200" height="645" loading="lazy" decoding="async" alt="Drag-and-drop website builder with a block palette and live page canvas">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 07</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Drag &amp; Drop Website Builder</h3>
+          <p class="project-desc">Visual site builder where users drag and drop blocks to compose a layout, then export the generated code.</p>
+          <ul class="project-tech" aria-label="Tech"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          <div class="project-links">
+            <a href="https://michaelmoser25.github.io/WebsiteBuilder/" class="proj-link primary" target="_blank" rel="noopener">Live <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a href="https://github.com/MichaelMoser25/WebsiteBuilder" class="proj-link" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
           </div>
         </div>
-      </div>
-      <div class="project-body">
-        <p class="project-index">// 07</p>
-        <h3 class="project-name">Social Profile Frontend</h3>
-        <p class="project-desc">User-facing frontend for a social application — browse, interact with, and manage profiles. Built with React.</p>
-      </div>
+      </article>
+
+      <article class="project-card reveal" data-domains="software">
+        <div class="project-img-wrap">
+          <img src="images/web/project-three.jpg" width="1200" height="684" loading="lazy" decoding="async" alt="Social network frontend with stories, a post composer and a news feed">
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-index">// 08</span><ul class="project-domains" aria-label="Areas"></ul></div>
+          <h3 class="project-name">Social Profile Frontend</h3>
+          <p class="project-desc">User-facing frontend for a social application: browse, interact with and manage profiles. Built with React.</p>
+          <ul class="project-tech" aria-label="Tech"><li>React</li><li>HTML</li><li>CSS</li></ul>
+          <div class="project-links">
+            <span class="proj-link private"><i class="fas fa-lock" aria-hidden="true"></i> Private</span>
+          </div>
+        </div>
+      </article>
+
     </div>
 
+    <a class="more-link" href="https://github.com/MichaelMoser25" target="_blank" rel="noopener">More on GitHub <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
   </div>
 </section>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="section-header reveal">
-    <div class="section-tag">Stack</div>
-    <div class="section-title-wrap">
-      <p class="section-num">03 —</p>
-      <h2 class="section-title">Skills &amp; tools</h2>
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">About</div>
+      <div>
+        <p class="section-num">04 —</p>
+        <h2 class="section-title">Who I am</h2>
+      </div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm a Computer &amp; Software Engineering undergraduate who doesn't like staying in one lane. What interests me is how systems fit together end to end: the database behind a web app, the model behind a prediction, the market data behind a strategy, and the hardware everything eventually runs on.</p>
+        <p>So far that has meant a full-stack POS and operations platform for flooring businesses, desktop GUIs, automation tools and a sensor-data classifier, built in Python, C++, Java and JavaScript, including the operator control panel for the Queen's Hyperloop Design Team. I also follow markets closely and want to go deeper where quantitative thinking meets software.</p>
+        <p>Outside of coding, I'm into trading, staying active, and occasionally breaking things to understand how they work. I pick things up fast and don't need to be told twice.</p>
+        <div class="hero-cta">
+          <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
+          <a href="mailto:mmoser@bell.net" class="btn btn-outline btn-sm"><i class="fas fa-envelope" aria-hidden="true"></i> mmoser@bell.net</a>
+        </div>
+      </div>
+      <div class="terminal reveal reveal-delay-2" id="terminal">
+        <div class="terminal-bar">
+          <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+          <span class="terminal-title">michael@portfolio ~</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="prompt">❯ </span><span class="cmd">cat info.json</span></div>
+          <div class="out">{</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"name"</span>: <span class="val">"Michael Moser"</span>,</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"location"</span>: <span class="val">"Toronto, ON"</span>,</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"program"</span>: <span class="val">"Computer &amp; Software Eng."</span>,</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"grad"</span>: <span class="val">"April 2027"</span>,</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"email"</span>: <span class="val">"mmoser@bell.net"</span>,</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"focus"</span>: [</div>
+          <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"software systems"</span>,</div>
+          <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"machine learning / AI"</span>,</div>
+          <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"quant &amp; markets"</span>,</div>
+          <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;<span class="val">"hardware / embedded"</span></div>
+          <div class="out">&nbsp;&nbsp;],</div>
+          <div class="out">&nbsp;&nbsp;<span class="key">"open_to_work"</span>: <span class="val">true</span></div>
+          <div class="out">}</div>
+          <div class="term-out" id="term-out" aria-live="polite">
+            <div class="line dim">Type 'help' and press Enter to explore.</div>
+          </div>
+          <div class="term-input-row">
+            <span class="prompt" aria-hidden="true">❯&nbsp;</span>
+            <label for="term-input" class="sr-only">Terminal command</label>
+            <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help">
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="skills-layout">
-    <div class="reveal">
-      <p class="skill-group-title">Languages</p>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">Python</span><span class="skill-pct">90%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="90"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">C++</span><span class="skill-pct">80%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="80"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">JavaScript</span><span class="skill-pct">78%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="78"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">Java</span><span class="skill-pct">72%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="72"></div></div>
-      </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">SQL</span><span class="skill-pct">70%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="70"></div></div>
+</section>
+
+<!-- TOOLKIT -->
+<section id="skills" class="section-alt">
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">Stack</div>
+      <div>
+        <p class="section-num">05 —</p>
+        <h2 class="section-title">Toolkit</h2>
       </div>
     </div>
-    <div class="reveal reveal-delay-2">
-      <p class="skill-group-title">Frameworks &amp; Tools</p>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">Qt / PyQt</span><span class="skill-pct">88%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="88"></div></div>
+    <div class="toolkit-grid">
+      <div class="tool-group reveal" style="--dc: var(--white)">
+        <h3 class="tool-title"><span class="dot"></span>Languages</h3>
+        <ul class="chips"><li>Python</li><li>C++</li><li>Java</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>HTML / CSS</li></ul>
       </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">Flask / Backend</span><span class="skill-pct">75%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="75"></div></div>
+      <div class="tool-group reveal reveal-delay-1" style="--dc: var(--c-software)">
+        <h3 class="tool-title"><span class="dot"></span>Software &amp; Web</h3>
+        <ul class="chips"><li>React</li><li>Next.js</li><li>Prisma</li><li>Tailwind CSS</li><li>Qt / PyQt</li><li>Flask</li><li>REST APIs</li><li>MySQL / PostgreSQL</li><li>MongoDB</li></ul>
       </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">React</span><span class="skill-pct">68%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="68"></div></div>
+      <div class="tool-group reveal reveal-delay-2" style="--dc: var(--c-ml)">
+        <h3 class="tool-title"><span class="dot"></span>ML &amp; Data</h3>
+        <ul class="chips">
+          <li>Signal processing</li><li>Classification</li><li>ROC / confusion matrix</li><li>Sensor data</li>
+          <!-- Add the libraries you've actually used, e.g. <li>NumPy</li><li>pandas</li><li>scikit-learn</li><li>PyTorch</li> -->
+        </ul>
       </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">Git / GitHub</span><span class="skill-pct">85%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="85"></div></div>
+      <div class="tool-group reveal" style="--dc: var(--c-quant)">
+        <h3 class="tool-title"><span class="dot"></span>Quant &amp; Markets</h3>
+        <ul class="chips">
+          <li>Capital markets</li><li>Technical analysis</li><li>Excel</li>
+          <!-- e.g. <li>Backtesting</li><li>Time series</li><li>Probability &amp; stats</li> -->
+        </ul>
       </div>
-      <div class="skill-item">
-        <div class="skill-meta"><span class="skill-name">MySQL / PostgreSQL</span><span class="skill-pct">70%</span></div>
-        <div class="skill-bar"><div class="skill-fill" data-pct="70"></div></div>
+      <div class="tool-group reveal reveal-delay-1" style="--dc: var(--c-hardware)">
+        <h3 class="tool-title"><span class="dot"></span>Hardware &amp; Systems</h3>
+        <ul class="chips">
+          <li>C++</li><li>Linux</li><li>Control interfaces</li>
+          <!-- e.g. <li>Verilog / VHDL</li><li>Arduino</li><li>STM32</li><li>Digital logic</li><li>MATLAB</li> -->
+        </ul>
       </div>
-      <br>
-      <p class="skill-group-title">Also worked with</p>
-      <div class="tech-cloud">
-        <span class="tech-chip">AWS</span>
-        <span class="tech-chip">Azure</span>
-        <span class="tech-chip">Linux</span>
-        <span class="tech-chip">HTML/CSS</span>
-        <span class="tech-chip">MongoDB</span>
-        <span class="tech-chip">Agile</span>
-        <span class="tech-chip">REST APIs</span>
-        <span class="tech-chip">Excel</span>
-        <span class="tech-chip">MS Office</span>
-        <span class="tech-chip">Technical Analysis</span>
+      <div class="tool-group reveal reveal-delay-2" style="--dc: var(--muted)">
+        <h3 class="tool-title"><span class="dot"></span>Cloud &amp; Workflow</h3>
+        <ul class="chips"><li>Git / GitHub</li><li>Vercel</li><li>AWS</li><li>Azure</li><li>Linux</li><li>Agile</li><li>MS Office</li></ul>
       </div>
     </div>
   </div>
@@ -1118,270 +1828,574 @@ footer span { color: var(--cyan); }
 
 <!-- CONTACT -->
 <section id="contact">
-  <div class="section-header reveal">
-    <div class="section-tag">Contact</div>
-    <div class="section-title-wrap">
-      <p class="section-num">04 —</p>
-      <h2 class="section-title">Get in touch</h2>
-    </div>
-  </div>
-  <div class="contact-wrap">
-    <div class="reveal">
-      <h3 class="contact-tagline">Let's build something<br><span>worth shipping.</span></h3>
-      <p class="contact-body">Open to internship opportunities for Summer 2027. Whether it's software, capital markets, or somewhere in between — I'm interested in doing real work that matters.</p>
-      <div class="contact-links">
-        <a href="mailto:mmoser@bell.net" class="contact-link-item">
-          <i class="fas fa-envelope"></i>
-          <div><div class="clink-label">Email</div><div class="clink-val">mmoser@bell.net</div></div>
-        </a>
-        <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" class="contact-link-item">
-          <i class="fab fa-linkedin"></i>
-          <div><div class="clink-label">LinkedIn</div><div class="clink-val">michael-moser-968117260</div></div>
-        </a>
-        <a href="https://github.com/MichaelMoser25" target="_blank" class="contact-link-item">
-          <i class="fab fa-github"></i>
-          <div><div class="clink-label">GitHub</div><div class="clink-val">MichaelMoser25</div></div>
-        </a>
-        <a href="tel:6479160908" class="contact-link-item">
-          <i class="fas fa-phone"></i>
-          <div><div class="clink-label">Phone</div><div class="clink-val">647-916-0908</div></div>
-        </a>
+  <div class="wrap">
+    <div class="section-header reveal">
+      <div class="section-tag" aria-hidden="true">Contact</div>
+      <div>
+        <p class="section-num">06 —</p>
+        <h2 class="section-title">Get in touch</h2>
       </div>
     </div>
-    <div class="contact-cta-group reveal reveal-delay-2">
-      <div class="cta-card">
-        <p class="cta-card-label">// Available for</p>
-        <h4 class="cta-card-title">Summer 2027 Internships</h4>
-        <p class="cta-card-desc">4-month internship roles in software engineering, capital markets technology, or quantitative development.</p>
+    <div class="contact-wrap">
+      <div class="reveal">
+        <h3 class="contact-tagline">Code, models, markets or metal.<br><span>Let's build something worth shipping.</span></h3>
+        <p class="contact-body">Looking for full-time roles, starting after I graduate in April 2027, across software engineering, machine learning &amp; AI, quantitative development and hardware &amp; embedded. If the problem is hard and the work is real, I'm interested.</p>
+        <div class="contact-links">
+          <a href="mailto:mmoser@bell.net" class="contact-link-item">
+            <i class="fas fa-envelope" aria-hidden="true"></i>
+            <div><div class="clink-label">Email</div><div class="clink-val">mmoser@bell.net</div></div>
+          </a>
+          <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" rel="noopener" class="contact-link-item">
+            <i class="fab fa-linkedin" aria-hidden="true"></i>
+            <div><div class="clink-label">LinkedIn</div><div class="clink-val">michael-moser-968117260</div></div>
+          </a>
+          <a href="https://github.com/MichaelMoser25" target="_blank" rel="noopener" class="contact-link-item">
+            <i class="fab fa-github" aria-hidden="true"></i>
+            <div><div class="clink-label">GitHub</div><div class="clink-val">MichaelMoser25</div></div>
+          </a>
+          <a href="tel:6479160908" class="contact-link-item">
+            <i class="fas fa-phone" aria-hidden="true"></i>
+            <div><div class="clink-label">Phone</div><div class="clink-val">647-916-0908</div></div>
+          </a>
+        </div>
       </div>
-      <div class="cta-card">
-        <p class="cta-card-label">// Location</p>
-        <h4 class="cta-card-title">Toronto-based, open to relocate</h4>
-        <p class="cta-card-desc">Currently in Toronto, ON. Open to opportunities in any major Canadian city or remote positions.</p>
-      </div>
-      <div class="cta-card">
-        <p class="cta-card-label">// Graduating</p>
-        <h4 class="cta-card-title">Spring 2028</h4>
-        <p class="cta-card-desc">On track for full-time roles post-graduation for organizations looking to hire ahead.</p>
+      <div class="contact-cta-group reveal reveal-delay-2">
+        <div class="cta-card">
+          <p class="cta-card-label">// Looking for</p>
+          <h3 class="cta-card-title">Full-time roles</h3>
+          <p class="cta-card-desc">New-grad positions in software engineering, ML / AI, quantitative development, or hardware &amp; embedded.</p>
+          <ul class="cta-domains" aria-label="Areas">
+            <li class="dbadge" style="--dc: var(--c-software)">Software</li>
+            <li class="dbadge" style="--dc: var(--c-ml)">ML &amp; AI</li>
+            <li class="dbadge" style="--dc: var(--c-quant)">Quant</li>
+            <li class="dbadge" style="--dc: var(--c-hardware)">Hardware</li>
+          </ul>
+        </div>
+        <div class="cta-card">
+          <p class="cta-card-label">// Location</p>
+          <h3 class="cta-card-title">Toronto-based, open to relocate</h3>
+          <p class="cta-card-desc">Currently in Toronto, ON. Open to opportunities in any major Canadian city or remote positions.</p>
+        </div>
+        <div class="cta-card">
+          <p class="cta-card-label">// Graduating</p>
+          <h3 class="cta-card-title">April 2027</h3>
+          <p class="cta-card-desc">Available to start full-time after graduation. Happy to interview now if you're hiring ahead.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
+</main>
+
 <footer>
-  <span>Michael Moser</span> — Built from scratch. No templates.
-  <div class="footer-links">
-    <a href="https://github.com/MichaelMoser25" target="_blank">GitHub</a>
-    <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank">LinkedIn</a>
-    <a href="mailto:mmoser@bell.net">Email</a>
+  <div class="footer-inner">
+    <p><span class="name">Michael Moser</span> · © <span id="year">2026</span> · Built from scratch. No templates.</p>
+    <div class="footer-links">
+      <a href="https://github.com/MichaelMoser25" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/michael-moser-968117260/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:mmoser@bell.net">Email</a>
+    </div>
   </div>
 </footer>
 
 <script>
-/* ── CURSOR ── */
-const cursor = document.getElementById('cursor');
-const cursorDot = document.getElementById('cursor-dot');
-let mx = -100, my = -100, cx = -100, cy = -100;
-document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-function animCursor() {
-  cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12;
-  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
-  cursorDot.style.left = mx + 'px'; cursorDot.style.top = my + 'px';
-  requestAnimationFrame(animCursor);
-}
-animCursor();
-document.querySelectorAll('a, button, .tech-chip, .project-card').forEach(el => {
-  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-});
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-/* ── PROGRESS BAR ── */
-const progressBar = document.getElementById('progress-bar');
-window.addEventListener('scroll', () => {
-  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-  progressBar.style.width = pct + '%';
-});
+  /* Domain keys match data-domains on project cards and --c-<key> colours in CSS. */
+  const DOMAINS = { software: 'Software', ml: 'ML & AI', quant: 'Quant', hardware: 'Hardware' };
+  const ALIASES = {
+    software: 'software', sw: 'software', web: 'software',
+    ml: 'ml', ai: 'ml', 'ml&ai': 'ml',
+    quant: 'quant', finance: 'quant', markets: 'quant',
+    hardware: 'hardware', hw: 'hardware', embedded: 'hardware'
+  };
+  const colorOf = d => `var(--c-${d})`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/* ── NAV ── */
-const navbar = document.getElementById('navbar');
-const menuBtn = document.getElementById('menuBtn');
-const navLinks = document.getElementById('navLinks');
-window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
-menuBtn.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-  menuBtn.innerHTML = navLinks.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
-});
-navLinks.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => { navLinks.classList.remove('open'); menuBtn.innerHTML = '<i class="fas fa-bars"></i>'; });
-});
+  /* ── SCROLL: progress bar + nav background ── */
+  const progress = $('#progress-bar'), navbar = $('#navbar');
+  let ticking = false;
+  function onScroll() {
+    const max = root.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    navbar.classList.toggle('scrolled', scrollY > 60);
+    ticking = false;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
 
-/* ── ACTIVE NAV ── */
-const sections = document.querySelectorAll('section, #hero');
-const navAs = document.querySelectorAll('.nav-links a');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      navAs.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    }
+  /* ── MOBILE MENU ── */
+  const menuBtn = $('#menuBtn'), navLinks = $('#navLinks');
+  function setMenu(open) {
+    navLinks.classList.toggle('open', open);
+    navbar.classList.toggle('menu-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuBtn.innerHTML = `<i class="fas ${open ? 'fa-xmark' : 'fa-bars'}" aria-hidden="true"></i>`;
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  $$('a', navLinks).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && navLinks.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
-}, { threshold: 0.4 });
-sections.forEach(s => observer.observe(s));
+  matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
-/* ── CANVAS PARTICLES ── */
-const canvas = document.getElementById('bg-canvas');
-const ctx = canvas.getContext('2d');
-let W, H, particles = [], mouse = {x:-999, y:-999};
-function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-resize(); window.addEventListener('resize', resize);
-document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-class Particle {
-  constructor() { this.reset(); }
-  reset() {
-    this.x = Math.random() * W;
-    this.y = Math.random() * H;
-    this.r = Math.random() * 1.2 + 0.3;
-    this.vx = (Math.random() - 0.5) * 0.3;
-    this.vy = (Math.random() - 0.5) * 0.3;
-    this.alpha = Math.random() * 0.5 + 0.1;
-  }
-  update() {
-    const dx = mouse.x - this.x, dy = mouse.y - this.y;
-    const dist = Math.sqrt(dx*dx + dy*dy);
-    if (dist < 120) { this.vx -= dx/dist*0.6; this.vy -= dy/dist*0.6; }
-    this.vx *= 0.98; this.vy *= 0.98;
-    this.x += this.vx; this.y += this.vy;
-    if (this.x < 0) this.x = W;
-    if (this.x > W) this.x = 0;
-    if (this.y < 0) this.y = H;
-    if (this.y > H) this.y = 0;
-  }
-  draw() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0,212,255,${this.alpha})`;
-    ctx.fill();
-  }
-}
-for (let i = 0; i < 110; i++) particles.push(new Particle());
-function drawLines() {
-  for (let i = 0; i < particles.length; i++) {
-    for (let j = i+1; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x;
-      const dy = particles[i].y - particles[j].y;
-      const d = Math.sqrt(dx*dx + dy*dy);
-      if (d < 100) {
-        ctx.beginPath();
-        ctx.moveTo(particles[i].x, particles[i].y);
-        ctx.lineTo(particles[j].x, particles[j].y);
-        ctx.strokeStyle = `rgba(0,212,255,${0.08 * (1 - d/100)})`;
-        ctx.lineWidth = 0.5;
-        ctx.stroke();
+  /* ── ACTIVE NAV LINK ── */
+  const navAs = $$('a', navLinks);
+  const sectionObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navAs.forEach(a => {
+        const on = a.getAttribute('href') === '#' + e.target.id;
+        a.classList.toggle('active', on);
+        on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  $$('main section[id]').forEach(s => sectionObs.observe(s));
+
+  /* ── BACKGROUND PARTICLES ── */
+  const canvas = $('#bg-canvas');
+  if (!reduceMotion && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    const LINK = 100, LINK2 = LINK * LINK;
+    // mostly cyan, with a few particles in each domain colour
+    const TINTS = ['0,212,255', '0,212,255', '0,212,255', '0,212,255', '0,212,255', '0,212,255', '177,140,255', '0,255,136', '255,181,71'];
+    const mouse = { x: -999, y: -999 };
+    let W = 0, H = 0, particles = [];
+    const spawn = () => {
+      const bx = (Math.random() - 0.5) * 0.3, by = (Math.random() - 0.5) * 0.3;
+      return { x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + 0.3, vx: bx, vy: by, bx, by,
+               a: Math.random() * 0.5 + 0.1, c: TINTS[(Math.random() * TINTS.length) | 0] };
+    };
+    function resize() {
+      W = canvas.width = innerWidth; H = canvas.height = innerHeight;
+      const target = Math.round(Math.min(110, (W * H) / 11000));
+      while (particles.length < target) particles.push(spawn());
+      particles.length = target;
+    }
+    resize();
+    addEventListener('resize', resize);
+    if (finePointer) addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    (function frame() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of particles) {
+        const dx = mouse.x - p.x, dy = mouse.y - p.y, d2 = dx * dx + dy * dy;
+        if (d2 < 14400 && d2 > 0) { const d = Math.sqrt(d2); p.vx -= dx / d * 0.6; p.vy -= dy / d * 0.6; }
+        p.vx += (p.bx - p.vx) * 0.02; p.vy += (p.by - p.vy) * 0.02;   // ease back to a gentle drift
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; else if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; else if (p.y > H) p.y = 0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.c},${p.a})`; ctx.fill();
       }
-    }
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < LINK2) {
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(0,212,255,${0.08 * (1 - Math.sqrt(d2) / LINK)})`; ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    })();
   }
-}
-function animCanvas() {
-  ctx.clearRect(0, 0, W, H);
-  particles.forEach(p => { p.update(); p.draw(); });
-  drawLines();
-  requestAnimationFrame(animCanvas);
-}
-animCanvas();
 
-/* ── TYPING EFFECT ── */
-const phrases = ['Software Engineer.', 'Full-Stack Dev.', 'Problem Solver.', 'Quick Learner.'];
-let pi = 0, ci = 0, deleting = false;
-const typedEl = document.getElementById('typed');
-function type() {
-  const phrase = phrases[pi];
-  if (!deleting) {
-    typedEl.textContent = phrase.slice(0, ++ci);
-    if (ci === phrase.length) { deleting = true; setTimeout(type, 1800); return; }
+  /* ── HERO LIVE CONSOLE ── */
+  const RGB = { violet: '177,140,255', green: '0,255,136', amber: '255,181,71', pink: '255,45,120', cyan: '0,212,255', grid: '200,216,232' };
+  function canvasPanel(id, draw) {
+    const canvas = $(id), ctx = canvas.getContext('2d');
+    const p = { ctx, w: 0, h: 0, draw };
+    const fit = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      p.w = canvas.clientWidth; p.h = canvas.clientHeight;          // clientWidth ignores CSS transforms
+      canvas.width = Math.round(p.w * dpr); canvas.height = Math.round(p.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      p.draw(p, 0);
+    };
+    new ResizeObserver(fit).observe(canvas);
+    return p;
+  }
+  const hline = (ctx, w, y, a) => { ctx.strokeStyle = `rgba(${RGB.grid},${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); };
+
+  // software: build / request log
+  const swLog = $('#sw-log'), swRead = $('#sw-read');
+  const LOG = [
+    ['$ git push origin main', 'cmd'], ['✓ lint · typecheck', 'ok'], ['✓ tests passed', 'ok'], ['→ build api', ''],
+    ['GET  /api/pipeline  200 · 9ms', 'req'], ['POST /api/quotes    201 · 14ms', 'req'],
+    ['POST /api/invoices  201 · 21ms', 'req'], ['✓ deployed → prod', 'ok']
+  ];
+  let logI = 0, logAcc = 0;
+  function pushLog() {
+    const [text, cls] = LOG[logI % LOG.length];
+    const li = document.createElement('li');
+    li.textContent = text;
+    if (cls) li.className = cls;
+    swLog.append(li);
+    while (swLog.children.length > 6) swLog.firstElementChild.remove();
+    logI++;
+    swRead.textContent = `run #${Math.floor(logI / LOG.length) + 1}`;
+  }
+  for (let i = 0; i < 6; i++) pushLog();
+
+  // ml: training curves (train solid, validation dashed, slight overfit at the end)
+  const EPOCHS = 60;
+  const newRun = () => {
+    const k1 = 8 + Math.random() * 4, k2 = 10 + Math.random() * 4, train = [], val = [];
+    for (let e = 0; e <= EPOCHS; e++) {
+      train.push(0.06 + 1.05 * Math.exp(-e / k1) + (Math.random() - .5) * 0.05 * Math.exp(-e / 30));
+      val.push(0.11 + 1.0 * Math.exp(-e / k2) + Math.max(0, e - 42) * 0.004 + (Math.random() - .5) * 0.06 * Math.exp(-e / 40));
+    }
+    return { train, val, e: 0, hold: 0 };
+  };
+  let mlRun = newRun();
+  const mlRead = $('#ml-read');
+  const ml = canvasPanel('#ml-canvas', ({ ctx, w, h }, dt) => {
+    if (mlRun.e < EPOCHS) mlRun.e = Math.min(EPOCHS, mlRun.e + dt * 0.009);
+    else if ((mlRun.hold += dt) > 1800) mlRun = newRun();
+    ctx.clearRect(0, 0, w, h);
+    [.25, .5, .75].forEach(f => hline(ctx, w, Math.round(h * f), .06));
+    const X = e => 3 + (e / EPOCHS) * (w - 8), Y = v => 5 + (1 - Math.min(v, 1.2) / 1.2) * (h - 10);
+    const n = Math.floor(mlRun.e), f = mlRun.e - n;
+    const at = arr => n < EPOCHS ? arr[n] + (arr[n + 1] - arr[n]) * f : arr[EPOCHS];
+    const plot = (arr, style, width, dash) => {
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) i ? ctx.lineTo(X(i), Y(arr[i])) : ctx.moveTo(X(i), Y(arr[i]));
+      ctx.lineTo(X(mlRun.e), Y(at(arr)));
+      ctx.setLineDash(dash); ctx.strokeStyle = style; ctx.lineWidth = width; ctx.stroke(); ctx.setLineDash([]);
+    };
+    // soft fill under the training curve
+    ctx.beginPath(); ctx.moveTo(X(0), h);
+    for (let i = 0; i <= n; i++) ctx.lineTo(X(i), Y(mlRun.train[i]));
+    ctx.lineTo(X(mlRun.e), Y(at(mlRun.train))); ctx.lineTo(X(mlRun.e), h); ctx.closePath();
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(${RGB.violet},.22)`); g.addColorStop(1, `rgba(${RGB.violet},0)`);
+    ctx.fillStyle = g; ctx.fill();
+    plot(mlRun.val, `rgba(${RGB.grid},.45)`, 1, [3, 3]);
+    plot(mlRun.train, `rgb(${RGB.violet})`, 1.6, []);
+    ctx.beginPath(); ctx.arc(X(mlRun.e), Y(at(mlRun.train)), 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = `rgb(${RGB.violet})`; ctx.shadowColor = `rgb(${RGB.violet})`; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+    const acc = Math.min(97.9, 100 * (1 - at(mlRun.val) * 0.45));
+    mlRead.textContent = `ep ${String(n).padStart(2, '0')} · acc ${acc.toFixed(1)}%`;
+  });
+
+  // quant: simulated price stream with EMA
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.2;
+  const stepPx = p => Math.max(1, p * (1 + 0.0003 + 0.0065 * gauss()) + (100 - p) * 0.002);
+  let prices = [100];
+  while (prices.length < 90) prices.push(stepPx(prices[prices.length - 1]));
+  let qAcc = 0;
+  const qRead = $('#q-read');
+  const quant = canvasPanel('#q-canvas', ({ ctx, w, h }, dt) => {
+    qAcc += dt;
+    while (qAcc > 140) { qAcc -= 140; prices.push(stepPx(prices[prices.length - 1])); prices.shift(); }
+    ctx.clearRect(0, 0, w, h);
+    [.25, .5, .75].forEach(f => hline(ctx, w, Math.round(h * f), .06));
+    let lo = Math.min(...prices), hi = Math.max(...prices);
+    const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
+    const X = i => (i / (prices.length - 1)) * (w - 6), Y = v => h - ((v - lo) / (hi - lo)) * h;
+    const last = prices[prices.length - 1], up = last >= prices[0];
+    const c = up ? RGB.green : RGB.pink;
+    ctx.beginPath(); prices.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+    ctx.lineTo(X(prices.length - 1), h); ctx.lineTo(0, h); ctx.closePath();
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(${c},.2)`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); prices.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+    ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = 1.5; ctx.stroke();
+    let ema = prices[0]; ctx.beginPath();
+    prices.forEach((v, i) => { ema += (v - ema) * (2 / 13); i ? ctx.lineTo(X(i), Y(ema)) : ctx.moveTo(X(i), Y(ema)); });
+    ctx.strokeStyle = 'rgba(238,244,250,.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.setLineDash([2, 3]); hline(ctx, w, Math.round(Y(last)), .25); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(X(prices.length - 1), Y(last), 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = `rgb(${c})`; ctx.shadowColor = `rgb(${c})`; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+    const chg = (last / prices[0] - 1) * 100;
+    qRead.textContent = `${last.toFixed(2)}  ${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`;
+    qRead.style.color = `rgb(${c})`;
+  });
+
+  // hardware: oscilloscope (CH1 sine, CH2 clock)
+  let phase = 0;
+  const hwRead = $('#hw-read');
+  const scope = canvasPanel('#hw-canvas', ({ ctx, w, h }, dt) => {
+    phase += dt * 0.004;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 1; i < 8; i++) { const x = Math.round(w * i / 8) + .5; ctx.strokeStyle = `rgba(${RGB.grid},${i === 4 ? .12 : .05})`; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let i = 1; i < 4; i++) hline(ctx, w, Math.round(h * i / 4), i === 2 ? .12 : .05);
+    ctx.beginPath();
+    for (let x = 0; x <= w; x++) {
+      const y = Math.sin(2 * Math.PI * (x / w) * 4 - phase * .5) >= 0 ? h * .74 : h * .92;
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(${RGB.grid},.38)`; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath();
+    for (let x = 0; x <= w; x++) {
+      const t = 2 * Math.PI * (x / w) * 2.5 - phase;
+      const y = h * .36 - (Math.sin(t) + 0.18 * Math.sin(3 * t)) * h * .24 + (Math.random() - .5) * .8;
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.strokeStyle = `rgb(${RGB.amber})`; ctx.lineWidth = 1.6; ctx.shadowColor = `rgb(${RGB.amber})`; ctx.shadowBlur = 6; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = `rgb(${RGB.amber})`; ctx.beginPath(); ctx.moveTo(0, h * .36 - 4); ctx.lineTo(5, h * .36); ctx.lineTo(0, h * .36 + 4); ctx.fill();
+    hwRead.textContent = `CH1 ${(1 + Math.sin(phase * .3) * 0.004).toFixed(3)} kHz`;
+  });
+
+  const animated = [ml, quant, scope];
+  if (!reduceMotion) {
+    let rafId = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(64, now - last); last = now;
+      if ((logAcc += dt) > 750) { logAcc = 0; pushLog(); }
+      animated.forEach(p => p.draw(p, dt));
+      rafId = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!rafId) { last = performance.now(); rafId = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(rafId); rafId = 0; };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe($('#hero-console'));
   } else {
-    typedEl.textContent = phrase.slice(0, --ci);
-    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+    mlRun.e = EPOCHS;
+    animated.forEach(p => p.draw(p, 0));
   }
-  setTimeout(type, deleting ? 50 : 80);
-}
-type();
 
-/* ── TERMINAL TYPING ── */
-const tcmds = ['whoami', 'ls projects/', 'git status', 'npm run build'];
-let tci = 0, tchi = 0;
-const tcEl = document.getElementById('terminal-cmd');
-function typeCmd() {
-  const cmd = tcmds[tci];
-  if (tchi < cmd.length) { tcEl.textContent = cmd.slice(0, ++tchi); setTimeout(typeCmd, 90); }
-  else { setTimeout(() => { tchi = 0; tci = (tci+1) % tcmds.length; typeCmd(); }, 2200); }
-}
-setTimeout(typeCmd, 1000);
+  /* ── FEATURED: POS SCREENSHOT GALLERY ── */
+  const gallery = $('#pos-gallery');
+  if (gallery) {
+    const shots = $$('.shot', gallery), tabs = $$('.shot-tab', gallery);
+    const caption = $('#shot-caption'), screen = $('.device-screen', gallery);
+    const box = $('#pos-lightbox');
+    const DUR = 6000;
+    let cur = 0, timer = 0, auto = !reduceMotion, inView = false, paused = false;
+    gallery.style.setProperty('--shot-dur', DUR + 'ms');
 
-/* ── REVEAL ON SCROLL ── */
-const reveals = document.querySelectorAll('.reveal');
-const revealObs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); } });
-}, { threshold: 0.12 });
-reveals.forEach(el => revealObs.observe(el));
+    const sync = () => {
+      shots.forEach((s, k) => s.classList.toggle('is-active', k === cur));
+      tabs.forEach((t, k) => t.setAttribute('aria-pressed', String(k === cur)));
+      caption.textContent = tabs[cur].dataset.caption;
+      if (box && box.open) {
+        const img = $('img', box);
+        img.src = shots[cur].currentSrc || shots[cur].src;
+        img.alt = shots[cur].alt;
+        $('.lightbox-title', box).textContent = `${cur + 1} / ${shots.length} · ${tabs[cur].textContent.trim()}`;
+      }
+    };
+    // auto-advance only while visible, not hovered/focused, and until the visitor picks a screen
+    const schedule = () => {
+      clearTimeout(timer);
+      gallery.classList.remove('is-timing');
+      if (!auto || !inView || paused) return;
+      void gallery.offsetWidth; // restart the progress bar
+      gallery.classList.add('is-timing');
+      timer = setTimeout(() => { cur = (cur + 1) % shots.length; sync(); schedule(); }, DUR);
+    };
+    const go = i => { cur = (i + shots.length) % shots.length; sync(); };
+    const takeOver = () => { auto = false; caption.setAttribute('aria-live', 'polite'); schedule(); };
+    const pause = on => { paused = on; schedule(); };
 
-/* ── STAT COUNTERS ── */
-const statItems = document.querySelectorAll('.stat-item');
-const statObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('in-view');
-      const countEl = e.target.querySelector('.count');
-      const target = parseInt(e.target.querySelector('.stat-num').dataset.target);
-      let n = 0;
-      const step = Math.ceil(target / 30);
-      const iv = setInterval(() => { n = Math.min(n + step, target); countEl.textContent = n; if (n >= target) clearInterval(iv); }, 40);
-      statObs.unobserve(e.target);
+    tabs.forEach((t, k) => t.addEventListener('click', () => { takeOver(); go(k); }));
+    gallery.addEventListener('mouseenter', () => pause(true));
+    gallery.addEventListener('mouseleave', () => pause(false));
+    gallery.addEventListener('focusin', () => pause(true));
+    gallery.addEventListener('focusout', e => { if (!gallery.contains(e.relatedTarget)) pause(false); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; schedule(); }, { threshold: 0.3 }).observe(gallery);
+
+    const expand = $('.device-expand', gallery);
+    if (box && typeof box.showModal === 'function') {
+      const open = () => { takeOver(); box.showModal(); sync(); };
+      screen.addEventListener('click', open);
+      expand.addEventListener('click', open);
+      box.addEventListener('click', e => { if (e.target === box) box.close(); });
+      $('[data-lb="prev"]', box).addEventListener('click', () => go(cur - 1));
+      $('[data-lb="next"]', box).addEventListener('click', () => go(cur + 1));
+      $('[data-lb="close"]', box).addEventListener('click', () => box.close());
+      box.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+      });
+    } else {
+      expand.hidden = true;
+      screen.style.cursor = 'default';
     }
-  });
-}, { threshold: 0.5 });
-statItems.forEach(s => statObs.observe(s));
+    sync();
+  }
 
-/* ── SKILL BARS ── */
-const skillFills = document.querySelectorAll('.skill-fill');
-const skillObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      const pct = e.target.dataset.pct;
-      setTimeout(() => { e.target.style.width = pct + '%'; }, 200);
-      skillObs.unobserve(e.target);
-    }
-  });
-}, { threshold: 0.3 });
-skillFills.forEach(el => skillObs.observe(el));
+  /* ── REVEAL ON SCROLL ── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); revealObs.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal').forEach(el => revealObs.observe(el));
 
-/* ── PROJECT FILTER ── */
-const filterBtns = document.querySelectorAll('.filter-btn');
-const cards = document.querySelectorAll('.project-card');
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const f = btn.dataset.filter;
-    cards.forEach(c => {
-      const match = f === 'all' || c.dataset.category === f;
-      c.classList.toggle('hidden', !match);
+  /* ── STAT COUNTERS ── */
+  if (!reduceMotion) {
+    const statObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        statObs.unobserve(e.target);
+        const countEl = $('.count', e.target);
+        const target = parseInt($('.stat-num', e.target).dataset.target, 10);
+        let n = 0;
+        const iv = setInterval(() => { n = Math.min(n + 1, target); countEl.textContent = n; if (n >= target) clearInterval(iv); }, Math.max(40, 600 / target));
+      });
+    }, { threshold: 0.5 });
+    $$('.stat-item').forEach(s => { $('.count', s).textContent = '0'; statObs.observe(s); });
+  }
+
+  /* ── PROJECTS: badges, numbering, filters ── */
+  const cards = $$('.project-card');
+  const domainsOf = card => (card.dataset.domains || '').split(/\s+/).filter(d => d in DOMAINS);
+  const countFor = d => d === 'all' ? cards.length : cards.filter(c => domainsOf(c).includes(d)).length;
+
+  cards.forEach((card, i) => {
+    const idx = $('.project-index', card);
+    if (idx) idx.textContent = '// ' + String(i + 1).padStart(2, '0');
+    const list = $('.project-domains', card);
+    if (list) domainsOf(card).forEach(d => {
+      const li = document.createElement('li');
+      li.className = 'dbadge';
+      li.style.setProperty('--dc', colorOf(d));
+      li.textContent = DOMAINS[d];
+      list.append(li);
     });
   });
-});
 
-/* ── 3D CARD TILT ── */
-cards.forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = `translateY(-8px) rotateX(${-y*6}deg) rotateY(${x*6}deg)`;
+  const filterBtns = $$('.filter-btn');
+  const statusEl = $('#project-status');
+  function applyFilter(f) {
+    filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+    let shown = 0;
+    cards.forEach(c => {
+      const match = f === 'all' || domainsOf(c).includes(f);
+      if (match) {
+        shown++;
+        if (c.hidden) { c.hidden = false; c.classList.remove('is-entering'); void c.offsetWidth; c.classList.add('is-entering'); }
+        c.classList.add('in-view');
+      } else {
+        c.hidden = true;
+      }
+    });
+    statusEl.textContent = f === 'all' ? `${plural(shown, 'project')}` : `${plural(shown, DOMAINS[f] + ' project')}`;
+  }
+  filterBtns.forEach(btn => {
+    const n = countFor(btn.dataset.filter);
+    $('.count', btn).textContent = n;
+    btn.hidden = n === 0;
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
   });
-  card.addEventListener('mouseleave', () => {
-    card.style.transform = '';
-    card.style.transition = 'all .4s cubic-bezier(.25,.8,.25,1)';
+  applyFilter('all');
+
+  /* focus-area cards link into the filtered project grid */
+  $$('.domain-card').forEach(card => {
+    const d = card.dataset.domain, n = countFor(d), foot = $('.domain-foot', card);
+    if (!foot) return;
+    if (!n) { foot.remove(); return; }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'domain-cta';
+    b.innerHTML = `View ${plural(n, 'project')} <i class="fas fa-arrow-right" aria-hidden="true"></i>`;
+    b.addEventListener('click', () => {
+      applyFilter(d);
+      $('#projects').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    foot.append(b);
   });
-  card.addEventListener('mouseenter', () => { card.style.transition = 'box-shadow .4s, border-color .4s'; });
-});
+
+  /* ── 3D CARD TILT ── */
+  if (finePointer && !reduceMotion) {
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => { card.style.transition = 'box-shadow .4s, border-color .4s'; });
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `translateY(-6px) perspective(900px) rotateX(${-y * 5}deg) rotateY(${x * 5}deg)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transition = ''; card.style.transform = ''; });
+    });
+  }
+
+  /* ── INTERACTIVE TERMINAL ── */
+  const term = $('#terminal'), input = $('#term-input'), out = $('#term-out');
+  const history = [];
+  let hIdx = 0;
+  const print = lines => {
+    out.replaceChildren(...lines.map(([text, cls]) => {
+      const div = document.createElement('div');
+      div.className = 'line' + (cls ? ' ' + cls : '');
+      div.textContent = text;
+      return div;
+    }));
+  };
+  const COMMANDS = {
+    help: () => [
+      ['commands:', 'accent'],
+      ['  whoami          who is this'],
+      ['  focus           the areas I work across'],
+      ['  projects [area] list projects, e.g. projects ml'],
+      ['  stack           languages & tools'],
+      ['  contact         how to reach me'],
+      ['  clear           clear the screen']
+    ],
+    whoami: () => [
+      ['Michael Moser: Computer & Software Engineering student, Toronto.'],
+      ['Building across software, ML & AI, quant and hardware.', 'dim']
+    ],
+    focus: () => $$('.domain-card').map(c => [`  ${$('.domain-title', c).textContent}`]),
+    projects: arg => {
+      const d = ALIASES[arg];
+      if (arg && !d) return [[`unknown area '${arg}'. try: software, ml, quant, hardware`, 'err']];
+      const list = cards.filter(c => !d || domainsOf(c).includes(d));
+      if (!list.length) return [[`no ${DOMAINS[d]} projects published yet. Ask me what I'm building.`, 'dim']];
+      return [
+        ...list.map(c => [`  ${$('.project-name', c).textContent}  [${domainsOf(c).map(x => DOMAINS[x]).join(', ')}]`]),
+        [d ? `(filtered the Work section to ${DOMAINS[d]})` : '', 'dim']
+      ];
+    },
+    stack: () => $$('.tool-group').map(g => [`  ${$('.tool-title', g).textContent.padEnd(20)} ${$$('.chips li', g).map(li => li.textContent).join(', ')}`]),
+    contact: () => [
+      ['  email     mmoser@bell.net'],
+      ['  linkedin  linkedin.com/in/michael-moser-968117260'],
+      ['  github    github.com/MichaelMoser25']
+    ],
+    sudo: arg => arg === 'hire-me'
+      ? [['[sudo] access granted ✓', 'accent'], ['Send the offer to mmoser@bell.net. I reply fast.']]
+      : [['sudo: nice try. (hint: sudo hire-me)', 'err']]
+  };
+  COMMANDS.ls = COMMANDS.projects;
+  COMMANDS.skills = COMMANDS.stack;
+  function run(raw) {
+    const [cmd, ...rest] = raw.split(/\s+/);
+    const key = cmd.toLowerCase(), arg = rest.join(' ').toLowerCase();
+    if (key === 'clear') { out.replaceChildren(); return; }
+    if ((key === 'projects' || key === 'ls') && ALIASES[arg]) applyFilter(ALIASES[arg]);
+    const fn = COMMANDS[key];
+    const lines = fn ? fn(arg) : [[`command not found: ${cmd}. Type 'help'.`, 'err']];
+    print([[`❯ ${raw}`, 'echo'], ...lines.filter(([t]) => t !== '')]);
+  }
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const raw = input.value.trim();
+      input.value = '';
+      if (!raw) return;
+      history.push(raw); hIdx = history.length;
+      run(raw);
+    } else if (e.key === 'ArrowUp' && hIdx > 0) {
+      e.preventDefault(); input.value = history[--hIdx];
+    } else if (e.key === 'ArrowDown' && hIdx < history.length) {
+      e.preventDefault(); hIdx++; input.value = history[hIdx] || '';
+    }
+  });
+  term.addEventListener('click', e => {
+    if (e.target !== input && !String(getSelection())) input.focus({ preventScroll: true });
+  });
+
+  /* ── FOOTER YEAR ── */
+  $('#year').textContent = new Date().getFullYear();
+})();
 </script>
 </body>
 </html>
